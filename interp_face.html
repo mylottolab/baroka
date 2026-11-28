@@ -7,7 +7,7 @@
 <title>마주 보고 통역 · Face-to-face interpreter</title>
 <!-- 🌐 2026-11-29 마주 보고 통역 (바로카)
      휴대폰 하나를 가운데 두고 두 사람이 번갈아 말합니다. 위쪽 절반은 맞은편 사람을 위해 거꾸로 보입니다.
-     단추를 한 번 누르면 말하기 시작, 한 번 더 누르면 끝. 통역 음성은 휴대폰 스피커로, 자막은 각자 쪽에.
+     단추를 누른 채 말하고 떼면 끝(짧게 톡 누르면 켜진 채로, 한 번 더 누르면 끝). 통역 음성은 휴대폰 스피커로, 자막은 각자 쪽에.
      통역 시간은 통화 통역과 같은 잔액에서, 연결돼 있는 동안만 줄어듭니다(30초 말이 없으면 저절로 끊김).
      서버: interp-token(Edge Function) · interp_beat · interp_close (interp.sql)  /  공용: weave_interp.js -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -31,6 +31,7 @@ body{ background:var(--bg); color:var(--ink); font-family:system-ui,-apple-syste
 .me .talk{ background:var(--me); } .you .talk{ background:var(--you); color:#1B1200; }
 .talk:active{ transform:scale(.98); }
 .talk[disabled]{ opacity:.35; }
+.talk{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none; }
 .talk.live{ box-shadow:0 0 0 6px rgba(255,255,255,.12), 0 0 34px 6px rgba(255,255,255,.18); animation:pulse 1.3s infinite; }
 @keyframes pulse{ 50%{ box-shadow:0 0 0 10px rgba(255,255,255,.06), 0 0 44px 10px rgba(255,255,255,.12); } }
 .dot{ width:10px; height:10px; border-radius:50%; background:currentColor; opacity:.9; }
@@ -73,22 +74,22 @@ body{ background:var(--bg); color:var(--ink); font-family:system-ui,-apple-syste
 var SB = window.supabase.createClient('https://qmwaraittiurkynszjts.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y');
 var APP = { app: 'baroka', fnBase: 'https://qmwaraittiurkynszjts.supabase.co/functions/v1', home: 'home.html', login: 'my.html', buy: null, lang: null };
 /* ── 언어별 짧은 문구 (위쪽 = 상대 언어로 보임) ───────────────────────── */
-var TAP = { ko:'눌러서 말하기', en:'Tap to speak', ja:'タップして話す', zh:'点按说话', es:'Toca para hablar', pt:'Toque para falar', fr:'Touchez pour parler',
-  de:'Zum Sprechen tippen', it:'Tocca per parlare', ru:'Нажмите и говорите', hi:'बोलने के लिए टैप करें', id:'Ketuk untuk bicara', vi:'Chạm để nói' };
-var DONE = { ko:'다 말했어요', en:'Done', ja:'話し終わり', zh:'说完了', es:'Listo', pt:'Pronto', fr:'Terminé', de:'Fertig', it:'Fatto', ru:'Готово', hi:'हो गया', id:'Selesai', vi:'Xong' };
-var HINT = { ko:'버튼을 누르고 말한 뒤, 다 말하면 한 번 더 누르세요. 상대 언어로 통역해 들려 드립니다.',
-  en:'Tap the button and speak. Tap again when you finish — I’ll say it in the other person’s language.',
-  ja:'ボタンを押して話し、終わったらもう一度押してください。相手の言葉に通訳します。',
-  zh:'点按按钮说话，说完再点一下。我会翻译成对方的语言。',
-  es:'Toca el botón y habla. Vuelve a tocarlo al terminar; lo diré en el idioma de la otra persona.',
-  pt:'Toque no botão e fale. Toque de novo ao terminar — eu traduzo para o idioma da outra pessoa.',
-  fr:'Touchez le bouton et parlez. Touchez à nouveau quand vous avez fini : je traduis dans la langue de l’autre personne.',
-  de:'Tippen Sie auf die Taste und sprechen Sie. Tippen Sie erneut, wenn Sie fertig sind – ich übersetze in die Sprache Ihres Gegenübers.',
-  it:'Tocca il pulsante e parla. Toccalo di nuovo quando hai finito: lo dirò nella lingua dell’altra persona.',
-  ru:'Нажмите кнопку и говорите. Нажмите ещё раз, когда закончите — я переведу на язык собеседника.',
-  hi:'बटन दबाकर बोलें। बोल लेने पर फिर से दबाएँ — मैं दूसरे व्यक्ति की भाषा में बोलूँगा।',
-  id:'Ketuk tombol lalu bicara. Ketuk lagi setelah selesai — saya terjemahkan ke bahasa lawan bicara.',
-  vi:'Chạm nút rồi nói. Chạm lại khi nói xong — tôi sẽ dịch sang ngôn ngữ của người kia.' };
+var TAP = { ko:'누른 채 말하기', en:'Hold to speak', ja:'押しながら話す', zh:'按住说话', es:'Mantén para hablar', pt:'Segure para falar', fr:'Maintenez pour parler',
+  de:'Gedrückt halten und sprechen', it:'Tieni premuto e parla', ru:'Удерживайте и говорите', hi:'दबाकर रखें और बोलें', id:'Tahan untuk bicara', vi:'Giữ để nói' };
+var DONE = { ko:'손을 떼면 통역', en:'Release to translate', ja:'離すと通訳', zh:'松开即翻译', es:'Suelta para traducir', pt:'Solte para traduzir', fr:'Relâchez pour traduire', de:'Loslassen zum Übersetzen', it:'Rilascia per tradurre', ru:'Отпустите — переведу', hi:'छोड़ें, अनुवाद होगा', id:'Lepas untuk terjemah', vi:'Thả ra để dịch' };
+var HINT = { ko:'버튼을 누른 채로 말하고, 다 말하면 손을 떼세요. 상대 언어로 통역해 들려 드립니다.',
+  en:'Hold the button while you speak, then let go. I’ll say it in the other person’s language.',
+  ja:'ボタンを押したまま話し、話し終わったら指を離してください。相手の言葉に通訳します。',
+  zh:'按住按钮说话，说完松开。我会翻译成对方的语言。',
+  es:'Mantén pulsado el botón mientras hablas y suéltalo al terminar. Lo diré en el idioma de la otra persona.',
+  pt:'Segure o botão enquanto fala e solte ao terminar. Eu traduzo para o idioma da outra pessoa.',
+  fr:'Maintenez le bouton pendant que vous parlez, puis relâchez. Je traduis dans la langue de l’autre personne.',
+  de:'Halten Sie die Taste gedrückt, während Sie sprechen, und lassen Sie dann los. Ich übersetze in die Sprache Ihres Gegenübers.',
+  it:'Tieni premuto il pulsante mentre parli, poi rilascia. Lo dirò nella lingua dell’altra persona.',
+  ru:'Удерживайте кнопку, пока говорите, затем отпустите. Я переведу на язык собеседника.',
+  hi:'बोलते समय बटन दबाकर रखें, फिर छोड़ दें। मैं दूसरे व्यक्ति की भाषा में बोलूँगा।',
+  id:'Tahan tombol selama bicara, lalu lepaskan. Saya terjemahkan ke bahasa lawan bicara.',
+  vi:'Giữ nút trong khi nói rồi thả ra. Tôi sẽ dịch sang ngôn ngữ của người kia.' };
 var WAIT = { ko:'연결 중…', en:'Connecting…', ja:'接続中…', zh:'连接中…', es:'Conectando…', pt:'Conectando…', fr:'Connexion…', de:'Verbinde…', it:'Connessione…', ru:'Подключение…', hi:'जुड़ रहा है…', id:'Menghubungkan…', vi:'Đang kết nối…' };
 var LIST = { ko:'듣는 중', en:'Listening', ja:'聞いています', zh:'正在听', es:'Escuchando', pt:'Ouvindo', fr:'J’écoute', de:'Höre zu', it:'Ascolto', ru:'Слушаю', hi:'सुन रहा हूँ', id:'Mendengarkan', vi:'Đang nghe' };
 
@@ -179,12 +180,26 @@ function bumpIdle(){
 }
 
 /* ── 말하기 차례 ─────────────────────────────────────────── */
-async function tap(side){
-  if (turn === side) { setTurn(null); return; }
-  if (turn) return;
+/* 🔴 2026-11-29 누른 채 말하기(무전기처럼). 누르면 시작, 떼면 끝.
+   짧게 톡 눌렀으면 켜진 채로 두고, 한 번 더 누르면 끝(예전 방식도 그대로 됩니다).
+   상대가 말하는 중에 내 단추를 누르면 상대 차례를 끝내고 내 차례로 넘깁니다. */
+var HOLD_MS = 450, press = {};
+async function down(side){
+  var wasOn = turn === side;
+  press[side] = { t: Date.now(), wasOn: wasOn, up: false };
+  if (wasOn) return;                       // 켜진 상태에서 다시 누름 → 뗄 때 끝
+  if (turn && turn !== side) { setTurn(side); return; }
   if (!(await connectAll())) return;
+  var p = press[side];
+  if (p && p.up && Date.now() - p.t >= HOLD_MS) return;   // 연결되는 동안 이미 손을 뗌
   setTurn(side);
 }
+function up(side){
+  var p = press[side]; if (!p || p.up) return; p.up = true;
+  if (turn !== side) return;
+  if (p.wasOn || Date.now() - p.t >= HOLD_MS) setTurn(null);
+}
+async function tap(side){ await down(side); up(side); }
 function setTurn(side){
   turn = side;
   if (S && S !== 'wait') {
@@ -194,8 +209,14 @@ function setTurn(side){
   }
   bumpIdle(); paint();
 }
-$('meBtn').onclick = function(){ tap('me'); };
-$('youBtn').onclick = function(){ tap('you'); };
+['me', 'you'].forEach(function(side){
+  var b = $(side + 'Btn');
+  b.addEventListener('pointerdown', function(e){ e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} down(side); });
+  ['pointerup', 'pointercancel'].forEach(function(ev){ b.addEventListener(ev, function(){ up(side); }); });
+  b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  b.addEventListener('keydown', function(e){ if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); down(side); } });
+  b.addEventListener('keyup', function(e){ if (e.key === ' ' || e.key === 'Enter') up(side); });
+});
 
 /* ── 언어 · 닫기 · 안내 ──────────────────────────────────── */
 fillSel($('myLang'), my); fillSel($('youLang'), you);
@@ -228,7 +249,7 @@ function fail(err, sec){
   try { var b = await WI.balance(SB); left = b.seconds_left || 0; paint(); } catch (e) {}
   var seen = false; try { seen = localStorage.getItem('wi_face_seen') === '1'; } catch (e) {}
   if (!seen) note('<h2>🌐 ' + (EN ? 'Face-to-face interpreter' : '마주 보고 통역') + '</h2>' +
-    '<p>' + (EN ? 'Put the phone between you. The top half faces the other person. Take turns: tap, speak, tap again.' : '휴대폰을 두 사람 사이에 두세요. 위쪽 절반은 맞은편 분을 위한 화면입니다. 번갈아 가며 누르고 말한 뒤 한 번 더 누르면 됩니다.') + '</p>' +
+    '<p>' + (EN ? 'Put the phone between you. The top half faces the other person. Take turns: hold your button while you speak, then let go.' : '휴대폰을 두 사람 사이에 두세요. 위쪽 절반은 맞은편 분을 위한 화면입니다. 번갈아 가며 자기 쪽 버튼을 누른 채로 말하고, 다 말하면 손을 떼세요.') + '</p>' +
     '<p class="strong">' + WI.t('howPayFace', EN) + '</p>' +
     '<p>' + WI.t('privacy', EN).replace(EN ? 'The other person is told interpreting is on.' : '상대에게도 통역 중임이 표시됩니다.', '') + '</p><p>' + WI.t('accuracy', EN) + '</p>' +
     '<p>' + (EN ? 'Interpreting time is used only while connected; it disconnects by itself after 30 seconds of silence.' : '통역 시간은 연결돼 있는 동안만 쓰이고, 30초 동안 말이 없으면 저절로 끊깁니다.') + '</p>',
