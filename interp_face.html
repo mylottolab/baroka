@@ -21,12 +21,12 @@ body{ background:var(--bg); color:var(--ink); font-family:system-ui,-apple-syste
 .half{ flex:1; display:flex; flex-direction:column; padding:18px max(18px, env(safe-area-inset-left,0px)) 14px max(18px, env(safe-area-inset-right,0px)); min-height:0; position:relative; }
 .you{ transform:rotate(180deg); background:linear-gradient(180deg,#16213A 0%, #0E1726 100%); padding-bottom:calc(14px + env(safe-area-inset-top,0px)); }
 .me{ background:linear-gradient(0deg,#121D33 0%, #0E1726 100%); padding-bottom:calc(14px + env(safe-area-inset-bottom,0px)); }
-.lab{ font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--soft); font-weight:700; }
+.lab{ font-size:15px; letter-spacing:.12em; text-transform:uppercase; color:var(--soft); font-weight:700; }
 .cap{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:8px; min-height:0; overflow:hidden; }
-.cap .big{ font-size:clamp(20px,5.6vw,30px); line-height:1.35; font-weight:700; word-break:keep-all; overflow-wrap:anywhere; }
-.cap .small{ font-size:14px; line-height:1.5; color:var(--soft); }
-.cap .hint{ font-size:16px; color:var(--soft); line-height:1.55; }
-.talk{ border:0; border-radius:999px; padding:18px 20px; font-size:19px; font-weight:800; color:#fff; width:100%; cursor:pointer;
+.cap .big{ font-size:clamp(28px,8.4vw,46px); line-height:1.3; font-weight:700; word-break:keep-all; overflow-wrap:anywhere; }
+.cap .small{ font-size:19px; line-height:1.5; color:var(--soft); }
+.cap .hint{ font-size:clamp(20px,5.6vw,26px); color:var(--soft); line-height:1.55; }
+.talk{ border:0; border-radius:999px; padding:22px 20px; font-size:24px; font-weight:800; color:#fff; width:100%; cursor:pointer;
   display:flex; align-items:center; justify-content:center; gap:10px; transition:transform .12s, box-shadow .2s, opacity .2s; }
 .me .talk{ background:var(--me); } .you .talk{ background:var(--you); color:#1B1200; }
 .talk:active{ transform:scale(.98); }
@@ -35,15 +35,15 @@ body{ background:var(--bg); color:var(--ink); font-family:system-ui,-apple-syste
 @keyframes pulse{ 50%{ box-shadow:0 0 0 10px rgba(255,255,255,.06), 0 0 44px 10px rgba(255,255,255,.12); } }
 .dot{ width:10px; height:10px; border-radius:50%; background:currentColor; opacity:.9; }
 .mid{ display:flex; align-items:center; gap:8px; padding:8px max(12px, env(safe-area-inset-left,0px)); background:#0A111D; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
-.mid select{ flex:1; min-width:0; background:#16213A; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:9px 8px; font-size:14px; }
-.mid .sw{ color:var(--soft); font-size:18px; }
-.mid .bal{ font-size:12px; color:var(--soft); white-space:nowrap; }
-.mid button{ background:#16213A; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:9px 11px; font-size:14px; }
-.state{ position:absolute; right:18px; top:16px; font-size:12px; color:var(--soft); }
+.mid select{ flex:1; min-width:0; background:#16213A; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:11px 8px; font-size:17px; }
+.mid .sw{ color:var(--soft); font-size:22px; }
+.mid .bal{ font-size:15px; color:var(--soft); white-space:nowrap; }
+.mid button{ background:#16213A; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:17px; }
+.state{ position:absolute; right:18px; top:16px; font-size:15px; color:var(--soft); }
 .note{ position:fixed; inset:0; background:rgba(5,9,16,.86); display:none; align-items:center; justify-content:center; padding:24px; z-index:20; }
-.note .in{ background:#16213A; border-radius:18px; padding:22px 20px; max-width:420px; width:100%; line-height:1.6; font-size:14.5px; }
-.note h2{ margin:0 0 8px; font-size:19px; } .note p{ margin:8px 0; color:#C9D4E5; }
-.note .row{ display:flex; gap:8px; margin-top:14px; } .note button{ flex:1; border:0; border-radius:12px; padding:13px; font-size:15px; font-weight:800; }
+.note .in{ background:#16213A; border-radius:18px; padding:22px 20px; max-width:420px; width:100%; line-height:1.6; font-size:17px; }
+.note h2{ margin:0 0 8px; font-size:22px; } .note p{ margin:8px 0; color:#C9D4E5; }
+.note .row{ display:flex; gap:8px; margin-top:14px; } .note button{ flex:1; border:0; border-radius:12px; padding:15px; font-size:18px; font-weight:800; }
 .note .go{ background:var(--me); color:#fff; } .note .no{ background:#24324F; color:var(--ink); }
 .note .strong{ color:#fff; font-weight:700; }
 </style>
