@@ -31,6 +31,8 @@ body{ background:var(--bg); color:var(--ink); font-family:system-ui,-apple-syste
 .me .talk{ background:var(--me); } .you .talk{ background:var(--you); color:#1B1200; }
 .talk:active{ transform:scale(.98); }
 .talk[disabled]{ opacity:.35; }
+.endb{ margin-top:10px; width:100%; border:2px solid #E5484D; background:transparent; color:#FF6B70; border-radius:999px; padding:15px 20px; font-size:20px; font-weight:800; cursor:pointer; }
+.endb:active{ background:rgba(229,72,77,.15); }
 .talk{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none; }
 .talk.live{ box-shadow:0 0 0 6px rgba(255,255,255,.12), 0 0 34px 6px rgba(255,255,255,.18); animation:pulse 1.3s infinite; }
 @keyframes pulse{ 50%{ box-shadow:0 0 0 10px rgba(255,255,255,.06), 0 0 44px 10px rgba(255,255,255,.12); } }
@@ -66,6 +68,7 @@ body{ background:var(--bg); color:var(--ink); font-family:system-ui,-apple-syste
   <div class="state" id="meState"></div>
   <div class="cap" id="meCap"><div class="hint" id="meHint"></div></div>
   <button class="talk" id="meBtn" type="button"><span class="dot"></span><span id="meBtnT">눌러서 말하기</span></button>
+  <button class="endb" id="endBtn" type="button" hidden>■ 통역 끝내기</button>
 </section>
 
 <div class="note" id="note"><div class="in" id="noteIn"></div></div>
@@ -110,7 +113,8 @@ function paint(){
   $('meBtnT').textContent = turn === 'me' ? DONE[my] : (S === 'wait' && turn === null ? WAIT[my] : TAP[my]);
   $('youBtnT').textContent = turn === 'you' ? DONE[you] : TAP[you];
   $('meBtn').classList.toggle('live', turn === 'me'); $('youBtn').classList.toggle('live', turn === 'you');
-  $('meBtn').disabled = turn === 'you'; $('youBtn').disabled = turn === 'me';
+  var on = !!S && S !== 'wait'; $('endBtn').hidden = !on;
+  $('endBtn').textContent = EN ? '■ End interpreting' : '■ 통역 끝내기';
   $('meState').textContent = turn === 'me' ? LIST[my] : ''; $('youState').textContent = turn === 'you' ? LIST[you] : '';
   if (!$('meCap').dataset.has) $('meHint').textContent = HINT[my];
   if (!$('youCap').dataset.has) $('youHint').textContent = HINT[you];
@@ -227,6 +231,14 @@ $('myLang').onchange = $('youLang').onchange = async function(){
   await closeAll(); $('meCap').dataset.has = ''; $('youCap').dataset.has = ''; $('meCap').innerHTML = '<div class="hint" id="meHint"></div>'; $('youCap').innerHTML = '<div class="hint" id="youHint"></div>'; paint();
 };
 $('back').onclick = async function(){ await closeAll(); if (history.length > 1) history.back(); else location.href = APP.home; };
+/* 🔴 2026-11-29 통역 끝내기 — 다 쓰면 눌러서 완전히 끕니다(연결을 닫고 시간 차감도 멈춤). */
+$('endBtn').onclick = async function(){
+  await closeAll();
+  ['me', 'you'].forEach(function(sd){ $(sd + 'Cap').dataset.has = '1'; });
+  $('meCap').innerHTML = '<div class="hint">' + esc(EN ? 'Interpreting is off. Nothing more is used. Remaining: ' + WI.fmt(left, EN) + '. Press your button to start again.'
+                                                     : '통역을 껐습니다. 더는 시간이 줄지 않습니다. 남은 시간 ' + WI.fmt(left, EN) + '. 다시 쓰려면 버튼을 누르세요.') + '</div>';
+  $('youCap').innerHTML = '<div class="hint">' + esc(you === 'ko' ? '통역을 마쳤습니다.' : 'Interpreting has ended.') + '</div>';
+};
 window.addEventListener('pagehide', function(){ closeAll(); });
 document.addEventListener('visibilitychange', function(){ if (document.hidden) closeAll(); });
 
