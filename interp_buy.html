@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1726">
+<title>AI 통역 시간 · AI interpreting time</title>
+<!-- 🌐 2026-11-29 AI 통역 시간 사기 (바로카)
+     앱 안: 구글 · 애플 결제(상품 baroka_interp30 · baroka_interp60) → interp-verify 가 확인하고 시간을 넣습니다.
+     웹: 아직 결제 없음(앱에서 사도록 안내). 공용: weave_interp.js (WI.store) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="weave_interp.js?v=20261129d"></script>
+<style>
+:root{ --bg:#F4F6FA; --card:#FFFFFF; --ink:#18202E; --soft:#5B6678; --line:#E2E7EF; --acc:#2B6CF6; --acc2:#F2A33A; --ok:#14804A; --warn:#B45309; }
+@media (prefers-color-scheme: dark){ :root{ --bg:#0E1726; --card:#16213A; --ink:#F3F6FB; --soft:#9FB0C8; --line:rgba(255,255,255,.10); --acc:#4C84FF; --ok:#3CCB7F; --warn:#F2A33A; } }
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px)); }
+.wrap{ max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+header{ display:flex; align-items:center; gap:10px; }
+header button{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:10px 14px; font-size:17px; cursor:pointer; }
+h1{ margin:0; font-size:22px; }
+.bal{ background:linear-gradient(135deg,#2B6CF6,#1638A8); color:#fff; border-radius:18px; padding:18px 20px; }
+.bal .l{ font-size:14px; opacity:.85; font-weight:700; }
+.bal .v{ font-size:34px; font-weight:900; margin-top:4px; }
+.bal .s{ font-size:13px; opacity:.85; margin-top:6px; line-height:1.5; }
+.prod{ display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+.prod img{ width:64px; height:64px; border-radius:14px; flex-shrink:0; }
+.prod .t{ flex:1; min-width:0; }
+.prod b{ display:block; font-size:19px; }
+.prod span{ display:block; font-size:13.5px; color:var(--soft); margin-top:3px; }
+.prod button{ border:0; border-radius:12px; padding:13px 16px; font-size:16px; font-weight:800; background:var(--acc); color:#fff; cursor:pointer; white-space:nowrap; }
+.prod button[disabled]{ opacity:.45; }
+.msg{ border-radius:14px; padding:13px 15px; font-size:15px; line-height:1.55; font-weight:700; }
+.msg.ok{ background:rgba(20,128,74,.12); color:var(--ok); } .msg.err{ background:rgba(180,83,9,.12); color:var(--warn); } .msg.info{ background:var(--card); border:1px solid var(--line); color:var(--soft); }
+.face{ display:block; text-align:center; text-decoration:none; border-radius:14px; padding:16px; font-size:18px; font-weight:800; background:var(--acc2); color:#1B1200; }
+.notes{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:6px 16px; }
+.notes p{ margin:10px 0; font-size:14px; line-height:1.6; color:var(--soft); }
+.notes p b{ color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><button type="button" id="back" aria-label="뒤로">←</button><h1 id="ttl">🌐 AI 통역 시간</h1></header>
+  <div class="bal"><div class="l" id="balL">남은 통역 시간</div><div class="v" id="balV">…</div><div class="s" id="balS"></div></div>
+  <div id="msg" class="msg" hidden></div>
+  <div class="prod"><img src="interp30_icon.png" alt=""><div class="t"><b id="p30n">30분</b><span id="p30p">6,600원</span></div><button type="button" id="b30">사기</button></div>
+  <div class="prod"><img src="interp60_icon.png" alt=""><div class="t"><b id="p60n">60분</b><span id="p60p">12,100원</span></div><button type="button" id="b60">사기</button></div>
+  <a class="face" id="face" href="interp_face.html">🌐 마주 보고 통역 시작</a>
+  <div class="notes" id="notes"></div>
+</div>
+<script>
+var SB = window.supabase.createClient('https://qmwaraittiurkynszjts.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y');
+var APP = { app: 'baroka', fnBase: 'https://qmwaraittiurkynszjts.supabase.co/functions/v1', home: 'home.html', login: 'my.html', buy: 'interp_buy.html?back=interp_face.html', lang: null };
+var EN = (navigator.language || 'ko').slice(0, 2) !== 'ko';
+var $ = function(id){ return document.getElementById(id); };
+var left = 0, buying = false, prices = { interp30: 6600, interp60: 12100 };
+var won = function(n){ return EN ? 'KRW ' + n.toLocaleString('en-US') : n.toLocaleString('ko-KR') + '원'; };
+
+function say(kind, text){ var m = $('msg'); m.hidden = !text; m.className = 'msg ' + kind; m.textContent = text || ''; if (text) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+function paint(){
+  $('balV').textContent = WI.fmt(left, EN);
+  ['30', '60'].forEach(function(k){
+    var p = prices['interp' + k], per = Math.round(p / (+k));
+    $('p' + k + 'n').textContent = EN ? k + ' minutes' : k + '분';
+    $('p' + k + 'p').textContent = won(p) + (EN ? ' · about ' + won(per) + '/min' : ' · 1분에 약 ' + per + '원');
+    $('b' + k).textContent = buying ? (EN ? 'Wait…' : '잠시만…') : (EN ? 'Buy' : '사기');
+    $('b' + k).disabled = buying;
+  });
+}
+function texts(){
+  $('ttl').textContent = EN ? '🌐 AI interpreting time' : '🌐 AI 통역 시간';
+  $('balL').textContent = WI.t('left', EN);
+  $('balS').textContent = EN ? 'Never expires. Buying more adds to what you have.' : '기한이 없습니다. 더 사면 남은 시간에 더해집니다.';
+  $('face').textContent = EN ? '🌐 Start face-to-face interpreting' : '🌐 마주 보고 통역 시작';
+  var P = function(b, t){ return '<p><b>' + b + '</b> ' + t + '</p>'; };
+  $('notes').innerHTML = EN
+    ? P('Where it works', 'During a voice call (tap 🌐 on the call screen) and face to face (one phone between two people).') +
+      P('How it is counted', 'Only while interpreting is on, in 20-second steps. It stops when you tap “End interpreting”, leave the screen, or after 30 seconds of silence.') +
+      P('Calls', WI.t('howPay', true)) + P('Face to face', WI.t('howPayFace', true)) +
+      P('Privacy', WI.t('privacy', true)) + P('Payment', 'Paid through Google Play or the App Store; refunds follow their policies.')
+    : P('쓰는 곳', '통화 중(통화 화면의 🌐 버튼)과 마주 보고 통역(휴대폰 하나를 가운데 두고) 두 곳입니다.') +
+      P('줄어드는 방식', '통역이 켜져 있는 동안만 20초 단위로 줄어듭니다. 「통역 끝내기」를 누르거나, 화면을 나가거나, 30초 동안 말이 없으면 멈춥니다.') +
+      P('통화 통역', WI.t('howPay', false)) + P('마주 보고 통역', WI.t('howPayFace', false)) +
+      P('개인정보', WI.t('privacy', false)) + P('결제', '구글 플레이 · 앱스토어로 결제되며, 환불은 각 스토어 정책을 따릅니다.');
+}
+async function load(){
+  try {
+    var b = await WI.balance(SB); left = b.seconds_left || 0;
+    (b.products || []).forEach(function(p){ if (prices[p.code] != null) prices[p.code] = p.price_krw; });
+  } catch (e) {}
+  paint();
+}
+WI.store.onDone = function(r){
+  buying = false;
+  if (r.ok) {
+    if (typeof r.seconds_left === 'number') left = r.seconds_left;
+    say('ok', r.already ? (EN ? 'This purchase was already added.' : '이미 넣어 드린 결제입니다.')
+                        : (EN ? '✅ Added ' + WI.fmt(r.added, true) + '. Thank you!' : '✅ ' + WI.fmt(r.added, false) + '을 넣었습니다. 감사합니다!'));
+    load();
+  } else if (r.canceled) say('info', EN ? 'Payment was canceled.' : '결제를 취소했습니다.');
+  else if (r.pending) say('info', EN ? 'Payment is pending. Time is added as soon as it completes.' : '결제가 아직 끝나지 않았습니다. 끝나는 대로 시간이 들어갑니다.');
+  else if (r.error === 'login') say('err', EN ? 'Please sign in first.' : '먼저 로그인해 주세요.');
+  else say('err', (EN ? 'Could not finish the payment. Open this screen again in a moment — a completed payment is never lost. ' : '결제를 마무리하지 못했습니다. 잠시 뒤 이 화면을 다시 열어 주세요. 끝난 결제는 없어지지 않습니다. ') + (r.error ? '(' + r.error + ')' : ''));
+  paint();
+};
+async function buy(code){
+  if (buying) return;
+  var s = (await SB.auth.getSession()).data.session;
+  if (!s) { say('err', EN ? 'Please sign in first.' : '먼저 로그인해 주세요.'); setTimeout(function(){ location.href = APP.login; }, 1200); return; }
+  if (!WI.store.inApp()) { say('info', EN ? 'Interpreting time can be bought in the app (Google Play / App Store). Web payment is coming soon.' : '통역 시간은 앱(구글 플레이 · 앱스토어)에서 살 수 있습니다. 웹 결제는 곧 열립니다.'); return; }
+  buying = true; paint(); say('info', EN ? 'Opening the payment window…' : '결제창을 여는 중…');
+  var ok = await WI.store.buy(code);
+  if (!ok) { buying = false; paint(); }
+  setTimeout(function(){ if (buying) { buying = false; paint(); } }, 90000);
+}
+$('b30').onclick = function(){ buy('interp30'); };
+$('b60').onclick = function(){ buy('interp60'); };
+$('back').onclick = function(){ var b = new URLSearchParams(location.search).get('back'); if (b && /^[a-z_]+\.html$/.test(b)) location.href = b; else if (history.length > 1) history.back(); else location.href = APP.home; };
+WI.store.init({ sb: SB, fnBase: APP.fnBase, app: APP.app });
+texts(); paint(); load();
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) load(); });
+</script>
+</body>
+</html>

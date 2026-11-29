@@ -181,8 +181,8 @@
               'While interpreting, both voices are sent to an AI translation server (OpenAI). Nothing is recorded or stored. The other person is told interpreting is on.'],
     accuracy: ['기계 통역이라 숫자 · 이름은 틀릴 수 있어요. 중요한 내용은 자막으로 확인하세요.',
                'Machine interpreting can get numbers and names wrong. Check important details in the captions.'],
-    noBal: ['통역 시간이 없습니다. 30분 6,600원 · 60분 12,100원 — 남은 시간은 기한 없이 쌓입니다.',
-            'No interpreting time left. 30 min KRW 6,600 · 60 min KRW 12,100 — time never expires and adds up.'],
+    noBal: ['통역 시간이 없습니다. 30분 6,600원 · 60분 12,100원 — 남은 시간은 기한 없이 쌓입니다. 통화가 끝난 뒤 첫 화면의 「🌐 통역」에서 살 수 있어요.',
+            'No interpreting time left. 30 min KRW 6,600 · 60 min KRW 12,100 — time never expires and adds up. You can buy it from 🌐 Interpreter on the home screen after the call.'],
     low: ['통역 시간이 5분 남았습니다.', '5 minutes of interpreting time left.'],
     ended: ['통역 시간이 다 되어 통역을 껐습니다. 통화는 그대로 이어집니다.', 'Interpreting time ran out. The call continues.'],
     peerOnMsg: ['🌐 상대가 AI 통역을 켰습니다. 내 목소리도 통역 서버로 전송됩니다(저장하지 않음).',
@@ -267,4 +267,79 @@
   };
   WI.lastPeer = function () { try { return localStorage.getItem('wi_peer') || 'en'; } catch (e) { return 'en'; } };
   WI.lastMy = function (def) { try { return localStorage.getItem('wi_my') || def || 'ko'; } catch (e) { return def || 'ko'; } };
+})();
+
+/* =====================================================================
+   🔴 2026-11-29 통역 시간 앱 결제 (구글 · 애플)
+     상품 번호: <앱>_interp30 · <앱>_interp60   (앱 = wafa · burum · baronu · aliascall · baroka · dantok · dangol)
+     WI.store.init({ sb, fnBase, app })   결제 신호를 받을 준비 + 못 끝낸 영수증 다시 받기
+     WI.store.buy('interp30' | 'interp60')
+     WI.store.onDone = function(r){ r.ok · r.added · r.seconds_left · r.canceled · r.error }
+   앱(안드로이드 BillingBridge · 아이폰)이 결제 신호를 window.acStoreEvent 또는 AL.onStoreEvent 로 넘깁니다.
+   통역 상품 신호만 여기서 받고, 나머지는 그 화면이 원래 쓰던 곳으로 그대로 넘깁니다.
+   영수증은 서버 interp-verify 가 스토어에 직접 물어보고 시간을 넣습니다.
+   ===================================================================== */
+(function () {
+  var WI = window.WI, cfg = null, busy = {};
+  var mine = function (ev) { return !!(ev && /_interp(30|60)$/.test(String(ev.sku || ''))); };
+  var nat = function () { return window.AliasNative || null; };
+  var S = WI.store = { onDone: null };
+  S.inApp = function () { var n = nat(); return !!(n && typeof n.storeBuy === 'function'); };
+  function done(r) { try { if (typeof S.onDone === 'function') S.onDone(r); else if (r.ok) WI.toast((r.added ? '✅ ' : '') + (WI.fmt(r.seconds_left || 0, false)) + ' 남음'); } catch (e) { console.error(e); } }
+
+  async function verify(ev) {
+    var token = ev.a; if (!token || busy[token] || !cfg) return;
+    busy[token] = true;
+    try {
+      var s = (await cfg.sb.auth.getSession()).data.session;
+      if (!s) { done({ ok: false, error: 'login' }); return; }
+      var res = await fetch(cfg.fnBase + '/interp-verify', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token },
+        body: JSON.stringify({ productId: ev.sku, purchaseToken: token }) });
+      var out = {}; try { out = await res.json(); } catch (e) {}
+      if (out && out.consume) { try { nat() && nat().storeConsume && nat().storeConsume(token); } catch (e) {} }
+      if (!res.ok || !out.ok) { done({ ok: false, canceled: !!out.canceled, pending: !!out.pending, error: (out && out.error) || ('HTTP ' + res.status) }); return; }
+      done({ ok: true, sku: ev.sku, added: out.added || 0, already: !!out.already, seconds_left: out.seconds_left });
+    } catch (e) { done({ ok: false, error: String(e && e.message || e) }); }
+    finally { delete busy[token]; }
+  }
+  function handle(ev) {
+    if (ev.kind === 'storePurchase') return verify(ev);
+    if (ev.kind === 'storeCanceled') return done({ ok: false, canceled: true });
+    if (ev.kind === 'storePending') return done({ ok: false, pending: true });
+    if (ev.kind === 'storeOwned') { try { nat().storeRecover && nat().storeRecover(); } catch (e) {} return done({ ok: false, error: 'owned' }); }
+    if (ev.kind === 'storeError') return done({ ok: false, error: ev.a || ev.code || '' });
+  }
+  /* 다른 화면 코드가 나중에 같은 자리에 함수를 넣어도(예: wafa.js 의 AL.onStoreEvent) 통역 상품만은 먼저 가로챕니다 */
+  function guard(obj, key, fallback) {
+    var d = Object.getOwnPropertyDescriptor(obj, key);
+    if (d && d.get && d.get._wi) return;
+    var cur = obj[key];
+    var wrap = function (ev) {
+      if (mine(ev)) return handle(ev);
+      if (typeof cur === 'function') return cur.apply(this, arguments);
+      if (fallback) return fallback(ev);
+    };
+    var g = function () { return wrap; }; g._wi = true;
+    try { Object.defineProperty(obj, key, { configurable: true, enumerable: true, get: g, set: function (f) { cur = f; } }); } catch (e) {}
+  }
+  function hook() {
+    if (window.AL) { guard(window.AL, 'onStoreEvent'); if (!window.AL.sb && cfg) window.AL.sb = cfg.sb; }
+    guard(window, 'acStoreEvent', function (ev) {
+      if (window.AL) { var d = Object.getOwnPropertyDescriptor(window.AL, 'onStoreEvent'); if (d && d.get && d.get._wi) return window.AL.onStoreEvent(ev); }
+    });
+  }
+  S.init = function (o) {
+    cfg = o; hook();
+    window.addEventListener('load', hook);
+    var n = nat();
+    setTimeout(function () { try { n && n.storeFlush && n.storeFlush(); } catch (e) {} try { n && n.storeRecover && n.storeRecover(); } catch (e) {} }, 800);
+  };
+  S.buy = async function (code) {
+    if (!cfg) return false;
+    var n = nat(); if (!(n && typeof n.storeBuy === 'function')) return false;
+    var s = (await cfg.sb.auth.getSession()).data.session;
+    if (!s) { done({ ok: false, error: 'login' }); return false; }
+    hook(); n.storeBuy(cfg.app + '_' + code); return true;
+  };
 })();

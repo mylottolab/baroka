@@ -11,7 +11,7 @@
      통역 시간은 통화 통역과 같은 잔액에서, 연결돼 있는 동안만 줄어듭니다(30초 말이 없으면 저절로 끊김).
      서버: interp-token(Edge Function) · interp_beat · interp_close (interp.sql)  /  공용: weave_interp.js -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="weave_interp.js?v=20261129c"></script>
+<script src="weave_interp.js?v=20261129d"></script>
 <style>
 :root{ --ink:#F3F6FB; --soft:#9FB0C8; --bg:#0E1726; --me:#2B6CF6; --you:#F2A33A; --line:rgba(255,255,255,.10); }
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -40,7 +40,7 @@ body{ background:var(--bg); color:var(--ink); font-family:system-ui,-apple-syste
 .mid{ display:flex; align-items:center; gap:8px; padding:8px max(12px, env(safe-area-inset-left,0px)); background:#0A111D; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
 .mid select{ flex:1; min-width:0; background:#16213A; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:11px 8px; font-size:17px; }
 .mid .sw{ color:var(--soft); font-size:22px; }
-.mid .bal{ font-size:15px; color:var(--soft); white-space:nowrap; }
+.mid .bal{ font-size:15px; color:var(--ink); white-space:nowrap; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .mid button{ background:#16213A; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:17px; }
 .state{ position:absolute; right:18px; top:16px; font-size:15px; color:var(--soft); }
 .note{ position:fixed; inset:0; background:rgba(5,9,16,.86); display:none; align-items:center; justify-content:center; padding:24px; z-index:20; }
@@ -75,7 +75,7 @@ body{ background:var(--bg); color:var(--ink); font-family:system-ui,-apple-syste
 
 <script>
 var SB = window.supabase.createClient('https://qmwaraittiurkynszjts.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y');
-var APP = { app: 'baroka', fnBase: 'https://qmwaraittiurkynszjts.supabase.co/functions/v1', home: 'home.html', login: 'my.html', buy: null, lang: null };
+var APP = { app: 'baroka', fnBase: 'https://qmwaraittiurkynszjts.supabase.co/functions/v1', home: 'home.html', login: 'my.html', buy: 'interp_buy.html?back=interp_face.html', lang: null };
 /* ── 언어별 짧은 문구 (위쪽 = 상대 언어로 보임) ───────────────────────── */
 var TAP = { ko:'누른 채 말하기', en:'Hold to speak', ja:'押しながら話す', zh:'按住说话', es:'Mantén para hablar', pt:'Segure para falar', fr:'Maintenez pour parler',
   de:'Gedrückt halten und sprechen', it:'Tieni premuto e parla', ru:'Удерживайте и говорите', hi:'दबाकर रखें और बोलें', id:'Tahan untuk bicara', vi:'Giữ để nói' };
@@ -223,6 +223,9 @@ function setTurn(side){
 });
 
 /* ── 언어 · 닫기 · 안내 ──────────────────────────────────── */
+/* 🔴 2026-11-29 남은 시간을 누르면 통역 시간 사기 화면 · 앱 결제 신호 받기 */
+$('bal').onclick = function(){ if (APP.buy) { closeAll(); location.href = APP.buy; } };
+WI.store.init({ sb: SB, fnBase: APP.fnBase, app: APP.app });
 fillSel($('myLang'), my); fillSel($('youLang'), you);
 $('myLang').onchange = $('youLang').onchange = async function(){
   var a = $('myLang').value, b = $('youLang').value;
