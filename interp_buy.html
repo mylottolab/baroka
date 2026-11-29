@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1726">
-<title>AI 통역 시간 · AI interpreting time</title>
+<title>AI 통역 시간 구매 · AI interpreting time</title>
 <!-- 🌐 2026-11-29 AI 통역 시간 사기 (바로카)
      앱 안: 구글 · 애플 결제(상품 baroka_interp30 · baroka_interp60) → interp-verify 가 확인하고 시간을 넣습니다.
      웹: 아직 결제 없음(앱에서 사도록 안내). 공용: weave_interp.js (WI.store) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="weave_interp.js?v=20261129d"></script>
+<script src="weave_interp.js?v=20261129e"></script>
 <style>
 :root{ --bg:#F4F6FA; --card:#FFFFFF; --ink:#18202E; --soft:#5B6678; --line:#E2E7EF; --acc:#2B6CF6; --acc2:#F2A33A; --ok:#14804A; --warn:#B45309; }
 @media (prefers-color-scheme: dark){ :root{ --bg:#0E1726; --card:#16213A; --ink:#F3F6FB; --soft:#9FB0C8; --line:rgba(255,255,255,.10); --acc:#4C84FF; --ok:#3CCB7F; --warn:#F2A33A; } }
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 body{ margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
-  padding:calc(12px + env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px)); }
+  padding:calc(14px + max(env(safe-area-inset-top,0px), 32px)) max(16px, env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px)); }
 .wrap{ max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
 header{ display:flex; align-items:center; gap:10px; }
 header button{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:10px 14px; font-size:17px; cursor:pointer; }
@@ -44,8 +44,8 @@ h1{ margin:0; font-size:22px; }
   <header><button type="button" id="back" aria-label="뒤로">←</button><h1 id="ttl">🌐 AI 통역 시간</h1></header>
   <div class="bal"><div class="l" id="balL">남은 통역 시간</div><div class="v" id="balV">…</div><div class="s" id="balS"></div></div>
   <div id="msg" class="msg" hidden></div>
-  <div class="prod"><img src="interp30_icon.png" alt=""><div class="t"><b id="p30n">30분</b><span id="p30p">6,600원</span></div><button type="button" id="b30">사기</button></div>
-  <div class="prod"><img src="interp60_icon.png" alt=""><div class="t"><b id="p60n">60분</b><span id="p60p">12,100원</span></div><button type="button" id="b60">사기</button></div>
+  <div class="prod"><img src="interp30_icon.png" alt=""><div class="t"><b id="p30n">30분</b><span id="p30p">6,600원</span></div><button type="button" id="b30">구매</button></div>
+  <div class="prod"><img src="interp60_icon.png" alt=""><div class="t"><b id="p60n">60분</b><span id="p60p">12,100원</span></div><button type="button" id="b60">구매</button></div>
   <a class="face" id="face" href="interp_face.html">🌐 마주 보고 통역 시작</a>
   <div class="notes" id="notes"></div>
 </div>
@@ -64,7 +64,7 @@ function paint(){
     var p = prices['interp' + k], per = Math.round(p / (+k));
     $('p' + k + 'n').textContent = EN ? k + ' minutes' : k + '분';
     $('p' + k + 'p').textContent = won(p) + (EN ? ' · about ' + won(per) + '/min' : ' · 1분에 약 ' + per + '원');
-    $('b' + k).textContent = buying ? (EN ? 'Wait…' : '잠시만…') : (EN ? 'Buy' : '사기');
+    $('b' + k).textContent = buying ? (EN ? 'Wait…' : '잠시만…') : (EN ? 'Buy' : '구매');
     $('b' + k).disabled = buying;
   });
 }

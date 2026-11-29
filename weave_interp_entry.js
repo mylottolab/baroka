@@ -49,8 +49,8 @@
         '<b style="font-size:17px">🌐 ' + (EN ? 'Face-to-face interpreter' : '마주 보고 통역') + '</b>' +
         '<span style="font-size:12.5px;opacity:.9">' + (EN ? 'Talk with foreigners on one phone' : '외국인과 휴대폰 하나로 대화') + '</span></a>' +
       '<a href="interp_buy.html" style="' + a + 'background:#F2A33A;color:#1B1200">' +
-        '<b style="font-size:15px">' + (EN ? 'Interpreting time' : '통역 시간') + '</b>' +
-        '<span style="font-size:12.5px;font-weight:700">' + (m || (EN ? 'Buy' : '사기')) + '</span></a>';
+        '<b style="font-size:15px">' + (EN ? 'Buy time' : '통역 시간 구매') + '</b>' +
+        '<span style="font-size:12.5px;font-weight:700">' + (m || (EN ? 'Buy' : '구매')) + '</span></a>';
     return c;
   }
   function place(el) {

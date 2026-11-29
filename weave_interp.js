@@ -176,7 +176,7 @@
                  'Face-to-face interpreting is deducted only from the balance of the person using this phone. The other person doesn’t need to prepare or pay anything.'],
     peerLang: ['상대 언어', 'Their language'], myLang: ['내 언어', 'My language'],
     left: ['남은 통역 시간', 'Interpreting time left'], start: ['통역 시작', 'Start interpreting'], stop: ['통역 끄기', 'Stop interpreting'],
-    buy: ['통역 시간 사기', 'Buy interpreting time'],
+    buy: ['통역 시간 구매', 'Buy interpreting time'],
     privacy: ['통역 중에는 두 사람의 목소리가 AI 통역 서버(OpenAI)로 전송됩니다. 녹음 · 저장하지 않습니다. 상대에게도 통역 중임이 표시됩니다.',
               'While interpreting, both voices are sent to an AI translation server (OpenAI). Nothing is recorded or stored. The other person is told interpreting is on.'],
     accuracy: ['기계 통역이라 숫자 · 이름은 틀릴 수 있어요. 중요한 내용은 자막으로 확인하세요.',
