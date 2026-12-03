@@ -149,40 +149,63 @@ async function dtPayload(r: any, info: any): Promise<any> {
   return base;
 }
 
+/* 🔴 2026-12-04 글 하나의 알림을 보내는 부분을 따로 뺌 — 예약 메시지 · 일정 알림(cron)도 같이 씀 */
+let GT: { at: string; sa: any; exp: number } | null = null;
+async function sendForMsg(admin: any, msg: number, user: string): Promise<{ sent: number; dropped: number }> {
+  const tg = await admin.rpc('dt_notify_targets', { p_msg: msg, p_user: user });
+  if (tg.error) { console.error('[dantok] 🔴 targets', JSON.stringify(tg.error)); throw new Error('targets'); }
+  const rows = (tg.data || []).filter((r: any) => r.token);
+  if (!rows.length) return { sent: 0, dropped: 0 };
+  if (!GT || GT.exp < Date.now()) {
+    const raw = Deno.env.get('FCM_SERVICE_ACCOUNT') || Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
+    if (!raw) throw new Error('FCM_SERVICE_ACCOUNT 가 없습니다');
+    const sa = JSON.parse(raw);
+    GT = { sa, at: await getGoogleToken(sa), exp: Date.now() + 40 * 60000 };
+  }
+  let sent = 0;
+  const dead: string[] = [];
+  const INFO = await pushInfo(admin, rows.map((r: any) => r.token));   // 🔴 2026-11-22 답장 열쇠용
+  // 300명 방도 있으니 20대씩 나눠 한꺼번에 보냅니다
+  for (let i = 0; i < rows.length; i += 20) {
+    const part = rows.slice(i, i + 20);
+    const outs = await Promise.all(part.map(async (r: any) => sendOne(GT!.sa.project_id, GT!.at, r.token, await dtPayload(r, INFO[r.token]))));
+    outs.forEach((o: any, k: number) => {
+      if (o.ok) sent++;
+      else if (o.status === 404 || /UNREGISTERED|registration-token-not-registered/i.test(JSON.stringify(o.out))) dead.push(part[k].token);
+    });
+  }
+  // 앱을 지운 휴대폰의 알림 주소는 지웁니다
+  if (dead.length) await admin.from('dt_push').delete().in('token', dead);
+  return { sent, dropped: dead.length };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
   try {
+    const admin = createClient(SUPABASE_URL, SERVICE);
+    /* 🔴 2026-12-04 1분마다(cron): 때가 된 예약 메시지 · 일정 알림을 글로 올리고 알림까지
+       머리글 x-dt-cron: <DT_CRON_SECRET> 이 맞을 때만 */
+    const cron = req.headers.get('x-dt-cron') || '';
+    if (cron) {
+      const sec = Deno.env.get('DT_CRON_SECRET') || '';
+      if (!sec || cron !== sec) return json({ error: 'auth' }, 401);
+      const due = await admin.rpc('dt_sched_run');
+      if (due.error) { console.error('[dantok] 🔴 sched', JSON.stringify(due.error)); return json({ error: 'sched' }, 500); }
+      let sent = 0;
+      for (const d of (due.data || []) as { msg: number; user: string }[]) {
+        try { sent += (await sendForMsg(admin, d.msg, d.user)).sent; } catch (e) { console.error('[dantok] 🔴 sched push', d.msg, e); }
+      }
+      return json({ ok: true, posted: (due.data || []).length, sent });
+    }
     const body = await req.json().catch(() => ({}));
     const msg = Number(body.msg);
     const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     if (!Number.isInteger(msg) || msg <= 0 || !jwt) return json({ error: 'bad_request' }, 400);
-    const admin = createClient(SUPABASE_URL, SERVICE);
     const u = await admin.auth.getUser(jwt);
     if (u.error || !u.data?.user) return json({ error: 'login' }, 401);
-    const tg = await admin.rpc('dt_notify_targets', { p_msg: msg, p_user: u.data.user.id });
-    if (tg.error) { console.error('[dantok] 🔴 targets', JSON.stringify(tg.error)); return json({ error: 'targets' }, 500); }
-    const rows = (tg.data || []).filter((r: any) => r.token);
-    if (!rows.length) return json({ ok: true, sent: 0 });
-    const raw = Deno.env.get('FCM_SERVICE_ACCOUNT') || Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
-    if (!raw) throw new Error('FCM_SERVICE_ACCOUNT 가 없습니다');
-    const sa = JSON.parse(raw);
-    const at = await getGoogleToken(sa);
-    let sent = 0;
-    const dead: string[] = [];
-    const INFO = await pushInfo(admin, rows.map((r: any) => r.token));   // 🔴 2026-11-22 답장 열쇠용
-    // 300명 방도 있으니 20대씩 나눠 한꺼번에 보냅니다
-    for (let i = 0; i < rows.length; i += 20) {
-      const part = rows.slice(i, i + 20);
-      const outs = await Promise.all(part.map(async (r: any) => sendOne(sa.project_id, at, r.token, await dtPayload(r, INFO[r.token]))));
-      outs.forEach((o: any, k: number) => {
-        if (o.ok) sent++;
-        else if (o.status === 404 || /UNREGISTERED|registration-token-not-registered/i.test(JSON.stringify(o.out))) dead.push(part[k].token);
-      });
-    }
-    // 앱을 지운 휴대폰의 알림 주소는 지웁니다
-    if (dead.length) await admin.from('dt_push').delete().in('token', dead);
-    return json({ ok: true, sent, dropped: dead.length });
+    const r = await sendForMsg(admin, msg, u.data.user.id);
+    return json({ ok: true, ...r });
   } catch (err) {
     console.error('[dantok-notify] 🔴', err);
     return json({ error: String((err as Error).message ?? err) }, 500);
