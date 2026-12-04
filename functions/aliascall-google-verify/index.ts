@@ -69,7 +69,12 @@ const PACKAGE = 'com.weaveapp.aliascall';
 const BAROKA_PACKAGE = 'com.weaveapp.baroka';
 const DANGOL_PACKAGE = 'com.weaveapp.dangol';   // 🏪 2026-11-15 단골창구 독립 앱
 const DANTOK_PACKAGE = 'com.weaveapp.dantok';   // 💬 2026-11-17 단톡방 앱
-function pkgOf(productId: string) { const p = String(productId || ''); return p.startsWith('baroka_') ? BAROKA_PACKAGE : p.startsWith('dangol_') ? DANGOL_PACKAGE : p.startsWith('dantok_') ? DANTOK_PACKAGE : PACKAGE; }
+const YAJA_PACKAGE = 'com.weaveapp.yajatime';      // 🗣 2026-12-04 야자타임공화국 앱 (상품 yaja_… = 단톡방 dantok_… 과 같은 것)
+const BOSS_PACKAGE = 'com.weaveapp.bossrepublic';  // 👑 2026-12-04 BOSS공화국 앱 (상품 boss_… = 단톡방 dantok_… 과 같은 것)
+function pkgOf(productId: string) { const p = String(productId || ''); return p.startsWith('baroka_') ? BAROKA_PACKAGE : p.startsWith('dangol_') ? DANGOL_PACKAGE : p.startsWith('dantok_') ? DANTOK_PACKAGE
+  : p.startsWith('yaja_') ? YAJA_PACKAGE : p.startsWith('boss_') ? BOSS_PACKAGE : PACKAGE; }
+/* 야자 · 보스 앱 상품은 단톡방 상품과 같은 것으로 처리합니다 (스토어에 물어볼 때만 원래 번호를 씀) */
+function skuKey(productId: string) { return String(productId || '').replace(/^(yaja|boss)_/, 'dantok_'); }
 /* 🔴 2026-10-11 — 애플 결제를 기록할 때 쓰는 이름(payments.method) */
 const APPLE_METHOD = 'app_store';
 
@@ -434,7 +439,7 @@ Deno.serve(async (req) => {
     const { productId, purchaseToken, orderId, secure, purpose, extendHotlineId, lineName, usageKind, usageTargetId } = await req.json();
     const name = typeof lineName === 'string' ? lineName.trim().slice(0, 30) : '';
     if (!productId || !purchaseToken) return bad('영수증이 없습니다');
-    const sku = SKUS[productId];
+    const sku = SKUS[skuKey(productId)];
     if (!sku) return bad('모르는 상품입니다: ' + productId);
 
     /* ② 이미 처리한 영수증인가 */
@@ -548,7 +553,7 @@ Deno.serve(async (req) => {
 
     /* 💬 2026-11-17 — 단톡방: 방 연장 · 방 저장권 · 내 갤러리. 못 넣으면 acknowledge 안 함 → 구글 자동 환불 */
     if (sku.kind === 'dantok') {
-      const { data: g, error: ge } = await supabase.rpc('dt_grant_paid', { p_user: userId, p_sku: productId, p_target: usageTargetId ? String(usageTargetId) : null, p_payment: pay.id, p_source: apple ? 'apple' : 'google' });
+      const { data: g, error: ge } = await supabase.rpc('dt_grant_paid', { p_user: userId, p_sku: skuKey(productId), p_target: usageTargetId ? String(usageTargetId) : null, p_payment: pay.id, p_source: apple ? 'apple' : 'google' });
       if (ge || !g || !g.ok) {
         console.error('[ac-google-verify] 🔴 단톡방 이용권을 넣지 못했습니다:', ge?.message || g?.error);
         await supabase.from('payments').update({ status: 'failed' }).eq('id', pay.id);
@@ -563,7 +568,7 @@ Deno.serve(async (req) => {
         if (!ack.ok) console.error('[ac-google-verify] 🔴 acknowledge 실패(단톡방):', (await ack.text()).slice(0, 300));
       }
       console.log('[ac-google-verify] ✓ 단톡방', productId, userId);
-      return reply({ ...g, sku: productId });
+      return reply({ ...g, sku: skuKey(productId) });
     }
 
     /* 🔴 2026-11-03 — 바로카: 권 1장만 드리고 끝(긴급 구독 · 체험 덤 없음). 못 드리면 acknowledge 안 함 → 구글 자동 환불 */
