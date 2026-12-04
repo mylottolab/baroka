@@ -1,4 +1,4 @@
-// 야자타임공화국 · BOSS공화국 — 말투 바꿔 보내기 (2026-12-04) — 가림 서버
+// 말투 바꿔 보내기 (2026-12-04 · 12-05 단톡방 방도) — 가림 서버 · 야자타임공화국 · BOSS공화국 · 단톡방
 //   POST { room, text, to: 'ban' | 'jon' }  (단톡방 로그인 토큰) → { ok, text }
 //   · 방 사람만 · 글 500자까지 · 번역과 합쳐 한 사람 하루 200번까지(dt_trans_use)
 //   비밀값: OPENAI_API_KEY (이미 있음 — 단톡방 번역과 같은 것)
@@ -26,8 +26,6 @@ Deno.serve(async (req) => {
 
     const m = await admin.from('dt_members').select('state').eq('room_id', room).eq('user_id', uid).maybeSingle();
     if (m.data?.state !== 'in') return json({ ok: false, error: 'not_member' }, 403);
-    const r0 = await admin.from('dt_rooms').select('kind').eq('id', room).maybeSingle();
-    if (!['yaja', 'boss'].includes(r0.data?.kind)) return json({ ok: false, error: 'kind' }, 403);
 
     const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
     const use = await admin.from('dt_trans_use').select('n').eq('user_id', uid).eq('day', day).maybeSingle();
