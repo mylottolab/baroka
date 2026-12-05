@@ -6,7 +6,7 @@
    ⚠ 사이트마다 이 파일의 KAKAO_JS_KEY 만 다릅니다(카카오 앱이 사이트 주소마다 따로라서). */
 (function(){
 'use strict';
-var KAKAO_JS_KEY = '';
+var KAKAO_JS_KEY = '3a58bd2e5b7edd57b5643fc432d609e3';   // 바로카 (카카오 앱 ID 1680071 · 공개값)
 if (window.WShare) return;
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
