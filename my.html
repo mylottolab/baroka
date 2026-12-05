@@ -311,14 +311,17 @@
 
   /* ── 차 한 대에 할 일 ── */
   function doPrint(car){ ParkingPlate.print({ token: car.token }); }
+  /* 📤 2026-12-05 카카오톡 · 문자 · 밴드 … 고르는 보내기 창 */
+  function wsOpen(o){ if (window.WShare) return WShare.open(o); var sc = document.createElement('script'); sc.src = 'weave_share.js?v=20261205a'; sc.onload = function(){ WShare.open(o); }; sc.onerror = function(){ try { navigator.clipboard.writeText((o.text ? o.text + '\n' : '') + o.url); } catch (e) {} }; document.head.appendChild(sc); }
   function doQr(car){
     var link = BK.SITE + '/connect.html?t=' + car.token;
     var s = BK.sheet('<h3>' + BK.esc(BK.plateNice(car.plate)) + ' 의 QR 스티커</h3><p class="bk-sub">이 QR을 찍으면 번호 없이 저에게 연락이 와요. 그대로 뽑아 차에 붙이세요.</p>' +
       '<img id="qrSt" alt="QR 스티커" style="align-self:center;width:100%;max-width:300px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15)">' +
-      '<div class="bk-row"><button class="bk-btn ghost sm" id="qCopy" type="button">링크 복사</button><button class="bk-btn ghost sm" id="qSave" type="button">스티커 저장</button><button class="bk-btn sm" id="qPrint" type="button">🖨 인쇄</button></div>' +
+      '<div class="bk-row"><button class="bk-btn sm" id="qSend" type="button">📤 링크 보내기</button><button class="bk-btn ghost sm" id="qCopy" type="button">링크 복사</button><button class="bk-btn ghost sm" id="qSave" type="button">스티커 저장</button><button class="bk-btn sm" id="qPrint" type="button">🖨 인쇄</button></div>' +
       '<a href="https://smartstore.naver.com/lottopaper/products/13870970969" target="_blank" rel="noopener" class="bk-sub" style="text-align:center;display:block;font-weight:700">🛡 투명 보호필름(6.5 × 6.5cm) 구매 — 붙이면 방수 · 붙이기 쉬움 ›</a>');
     var url = qrSticker(link);
     if (url) s.el.querySelector('#qrSt').src = url;
+    s.el.querySelector('#qSend').onclick = function(){ wsOpen({ title: '바로카 차량 연락', text: BK.plateNice(car.plate) + ' 차에 연락할 일이 있으면 이 링크로 — 전화번호 없이 연락돼요.', url: link }); };
     s.el.querySelector('#qCopy').onclick = async function(){ try { await navigator.clipboard.writeText(link); BK.toast('복사했어요'); } catch (e) { prompt('복사해 주세요', link); } };
     s.el.querySelector('#qSave').onclick = function(){
       if (!url) return;
