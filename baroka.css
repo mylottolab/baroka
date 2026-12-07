@@ -158,3 +158,8 @@ button{font:inherit}
 .bk-logo{overflow:hidden}
 @media (max-width:360px){ .bk-top{gap:6px} .bk-logo{gap:6px} .bk-logo .mk b{padding:0 5px;font-size:13px} .bk-logo .nm{font-size:18px}
   .bk-top .bk-pill{padding:0 9px;font-size:13.5px} .bk-top .bk-ctl{gap:4px !important;margin-left:2px !important} .bk-top .bk-ctl button{min-width:34px !important;padding:0 6px !important} }
+
+/* 🔴 2026-12-08 첫 화면 위쪽 [로그인/로그아웃] — 좁은 폰에서는 단추들이 둘째 줄로 */
+.bk-top{flex-wrap:wrap;row-gap:8px;justify-content:flex-end}
+.bk-top .bk-logo{flex:1 0 auto}
+.bk-top .bk-acct{white-space:nowrap}

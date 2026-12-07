@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="baroka_icon_192.png">
 <link rel="apple-touch-icon" href="baroka_icon_192.png">
-<link rel="stylesheet" href="baroka.css?v=20261208a">
+<link rel="stylesheet" href="baroka.css?v=20261208t">
 <script src="baroka_i18n.js?v=20261122a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
@@ -122,6 +122,23 @@
 <script src="baroka.js?v=20261109"></script>
 <script src="aliascall_scan.js?v=20261102"></script>
 <script src="baroka_home_mode.js?v=20261122b"></script>
+<script>
+/* 🔴 2026-12-08 첫 화면 위쪽에 [로그인] / [로그아웃] — 처음 온 분이 [차 관리] 안을 찾지 않아도 */
+(async function(){
+  var top = document.querySelector('.bk-top'); if (!top) return;
+  var en = document.documentElement.lang === 'en';
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-pill bk-acct'; b.hidden = true; b.setAttribute('data-noi18n', '1');
+  top.appendChild(b);
+  var u = null; try { u = await BK.user(); } catch (e) {}
+  b.textContent = u ? (en ? 'Log out' : '로그아웃') : (en ? 'Log in' : '로그인');
+  b.onclick = async function(){
+    if (!u) { location.href = 'my.html?login=1'; return; }
+    if (!confirm(en ? 'Log out?' : '로그아웃할까요?\n\n로그아웃하면 이 폰으로 내 차 연락 알림을 받지 못해요.')) return;
+    await BK.logout(); location.reload();
+  };
+  b.hidden = false;
+})();
+</script>
 <script>
 (async function(){
   'use strict';
