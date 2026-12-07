@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13214A">
+<title>바로카 사용설명서</title>
+<style>
+:root{ --bg:#F4F6F9; --card:#fff; --ink:#16202B; --soft:#55606E; --line:#DCE3EA; --accent:#13214A; --navy:#13214A; --tint:#E8EDF8; --warn:#FFF4E0; --warnInk:#8A5A12; }
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0B111B; --card:#151E2B; --ink:#E2E8F0; --soft:#9AA8B8; --line:#273445; --accent:#8FA8FF; --navy:#141B2B; --tint:#1A2440; --warn:#2E2614; --warnInk:#F2C94C; }
+}
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.75; word-break:keep-all; }
+.bar{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); background:var(--navy); color:#fff; }
+.bar a{ color:#fff; text-decoration:none; font-weight:800; font-size:15px; background:rgba(255,255,255,.14); border-radius:10px; padding:6px 12px; }
+.bar b{ font-size:16px; }
+.wrap{ max-width:720px; margin:0 auto; padding:16px max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 60px) max(16px, env(safe-area-inset-left)); }
+h1{ font-size:24px; margin:6px 0 4px; }
+.lede{ color:var(--soft); font-size:14.5px; margin:0 0 16px; }
+.toc{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:18px; }
+.toc b{ display:block; margin-bottom:6px; font-size:14px; }
+.toc a{ display:inline-block; margin:3px 10px 3px 0; color:var(--accent); text-decoration:none; font-size:13.5px; font-weight:700; }
+section{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 18px 10px; margin-bottom:14px; scroll-margin-top:64px; }
+h2{ font-size:18px; margin:0 0 10px; }
+h3{ font-size:15px; margin:14px 0 4px; }
+p{ margin:0 0 10px; font-size:14.5px; }
+ol,ul{ margin:0 0 10px; padding-left:22px; font-size:14.5px; }
+li{ margin-bottom:5px; }
+.tip{ background:var(--tint); border-radius:12px; padding:10px 13px; font-size:13.5px; margin:8px 0 12px; }
+.warn{ background:var(--warn); color:var(--warnInk); border-radius:12px; padding:10px 13px; font-size:13.5px; margin:8px 0 12px; font-weight:600; }
+.k{ display:inline-block; background:var(--tint); border-radius:6px; padding:0 6px; font-weight:700; font-size:13.5px; }
+.foot{ text-align:center; color:var(--soft); font-size:12.5px; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="home.html">‹ 바로카</a><b>📘 바로카 사용설명서</b></div>
+<div class="wrap">
+<h1>📘 바로카 사용설명서</h1>
+<p class="lede">바로카는 <b>차 번호만 알면 차주에게 바로 연락</b>하는 앱입니다. 차를 막았을 때 · 라이트나 창문이 켜져 있을 때 · 접촉이나 긁힘을 알릴 때, 서로 전화번호를 모른 채 전화 · 문자 · 사진으로 연락합니다. 차 앞 유리에 휴대폰 번호를 붙여 둘 필요가 없어요.</p>
+<nav class="toc"><b>차례</b>
+  <a href="#a">🔎 차주에게 연락하기 (누구나)</a><br>
+  <a href="#b1">1. 가입 · 로그인</a><a href="#b2">2. 내 차 등록</a><a href="#b3">3. 주차 안내판 · QR 스티커</a><a href="#b4">4. 받은 연락</a><a href="#b5">5. 번호 변경 · 차 팔았을 때</a>
+  <a href="#c">🖼 차 갤러리</a><a href="#d">⚙️ 설정 · 기타</a><a href="#e">❓ 문제 해결</a>
+</nav>
+
+<section id="a"><h2>🔎 차주에게 연락하기 (누구나 · 가입 없이)</h2>
+  <ol>
+    <li>첫 화면의 <span class="k">🔎 차주에게 연락</span> 칸.</li>
+    <li>번호판 모양 칸에 차 번호(예: 12가 3456)를 넣고 <span class="k">차주 찾기</span>. 또는 <span class="k">📷 번호판 찍기</span>로 카메라가 번호를 읽게 하거나, 차에 붙은 안내판의 <span class="k">▦ QR 찍기</span>.</li>
+    <li>차주가 나오면 <b>전화</b>하거나 <b>문자 · 사진</b>을 보냅니다. 내 번호도, 차주 번호도 서로 보이지 않아요.</li>
+  </ol>
+  <div class="tip">💡 쓰임새: 🚗 차를 막았을 때 · 💡 라이트 · 창문이 켜져 있을 때 · 📸 접촉 · 긁힘을 사진과 함께 알릴 때.</div>
+  <div class="warn">🚨 사고 · 위급 상황은 112 · 119에 먼저 신고하세요.</div>
+</section>
+
+<section id="b1"><h2>1. 가입 · 로그인 (차주)</h2>
+  <ul>
+    <li>첫 화면 <span class="k">🚗 내 차</span> 또는 오른쪽 위 <span class="k">⚙ 차 관리</span> → 닉네임과 비밀번호만으로 가입합니다. 가림콜 계정으로도 로그인할 수 있어요.</li>
+    <li>알림을 <b>허용</b>해 주세요. 꺼져 있으면 누가 연락해도 알 수 없습니다.</li>
+  </ul>
+</section>
+
+<section id="b2"><h2>2. 내 차 등록</h2>
+  <ol>
+    <li><span class="k">🚗 내 차</span>에서 차 번호를 등록합니다. 한 번 결제하면 <b>차를 바꿀 때까지</b> 씁니다.</li>
+    <li>처음 설정은 3단계로 안내합니다: <b>차 번호 등록 → QR 스티커 붙이기 → 시험 연락 보내 보기</b>.</li>
+  </ol>
+  <ul>
+    <li>차마다 번호판 카드가 생기고, 받은 연락 · 스티커 · 알림판 · 차 관리 칸이 붙습니다.</li>
+    <li>같은 번호로 등록한 분이 또 있으면 안내가 보입니다. 차를 산 분이라면 그대로 쓰셔도 되고, 이상하면 문의해 주세요.</li>
+  </ul>
+</section>
+
+<section id="b3"><h2>3. 주차 안내판 · QR 스티커</h2>
+  <ul>
+    <li>차 카드의 <span class="k">🔺 대시보드 알림판</span>: 앞 유리 안쪽에 세워 두는 안내판을 인쇄합니다.</li>
+    <li><span class="k">🏷 QR 스티커</span>: 차에 붙이는 QR. 찍으면 바로 이 차 연락 화면이 열립니다.</li>
+    <li>번호를 적지 않아도 되니 번호 노출 걱정이 없습니다.</li>
+  </ul>
+</section>
+
+<section id="b4"><h2>4. 받은 연락</h2>
+  <ul>
+    <li>누가 연락하면 휴대폰 알림이 오고, 첫 화면 맨 위에 「차주님, 연락이 N건 왔어요」가 뜹니다.</li>
+    <li><span class="k">📨 받은 연락 보기</span>에서 문자 · 사진을 보고, 원할 때만 대답합니다.</li>
+    <li>받은 연락 화면을 열어 두면 새 연락이 오는 즉시 알려 줍니다. 통화 · 문자 알림음과 긴급 알림(푸시)을 켜고 끌 수 있어요.</li>
+  </ul>
+</section>
+
+<section id="b5"><h2>5. 번호 변경 · 차 팔았을 때</h2>
+  <ul>
+    <li>번호판이 바뀌면 <span class="k">🔁 번호 바꿨어요</span> (유료).</li>
+    <li>차를 팔거나 폐차하면 <span class="k">🗑 차를 팔았어요</span>로 <b>무료로</b> 지웁니다. 지우면 그 QR · 안내판으로는 더 이상 연락이 오지 않아요.</li>
+  </ul>
+</section>
+
+<section id="c"><h2>🖼 차 갤러리</h2>
+  <ul>
+    <li><b>모두의 갤러리</b>: 내 차 자랑 · 풍경 · 관리 팁 사진을 구경하고 ♥를 누릅니다. 차 번호는 보이지 않아요.</li>
+    <li><b>내 갤러리</b>: 차를 등록하면 액자 4칸이 무료. 사진마다 설명 · 공개 · 지우기, 나만 보는 사진도 둘 수 있어요. 액자는 한 번 사면 기한 없이 더 씁니다.</li>
+    <li>문제 있는 사진은 신고, 특정 분 사진은 가리기.</li>
+  </ul>
+</section>
+
+<section id="d"><h2>⚙️ 설정 · 기타</h2>
+  <ul>
+    <li>위쪽 <span class="k">🌙</span> 야간 화면 · <span class="k">EN</span> 영어 화면.</li>
+    <li><b>앱을 열면 바로 번호판 카메라</b>: 켜 두면 앱을 열자마자 번호판을 찍을 수 있어요.</li>
+    <li>추천 대리점 코드는 가입 후 30일 안에 넣을 수 있어요.</li>
+    <li>회원 탈퇴는 앱 안에서 할 수 있습니다.</li>
+  </ul>
+</section>
+
+<section id="e"><h2>❓ 문제 해결</h2>
+  <h3>차주를 찾을 수 없다고 나와요</h3>
+  <p>그 차가 바로카에 등록되지 않았거나, 차주가 등록을 지웠을 수 있어요. 번호를 다시 확인해 주세요.</p>
+  <h3>연락이 왔는데 알림이 안 와요</h3>
+  <p>휴대폰 설정 → 앱 → 바로카 → 알림 허용, 배터리 절전 예외로 두기. 받은 연락 화면의 알림 단추도 확인해 주세요.</p>
+  <p>더 궁금한 점은 💬 고객센터(자동 답변 · 1:1 문의)로 알려 주세요. 🙏</p>
+</section>
+<p class="foot">2026년 12월 8일 기준 · 화면과 기능은 앱 업데이트에 따라 조금씩 바뀔 수 있습니다.<br>위브앱솔루션 · weapps.kr@gmail.com</p>
+</div>
+</body>
+</html>
