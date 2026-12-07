@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13214A">
 <title>바로카 사용설명서</title>
+<script data-guide-lang>(function(){try{var q=new URLSearchParams(location.search).get("lang");if(q==="ko")return;var en=q==="en";if(!en){var ks=['alias_lang_v1','dantok_lang','baroka_lang','dangol_lang','aliascall_lang'];for(var i=0;i<ks.length;i++){if(localStorage.getItem(ks[i])==="en"){en=true;break;}}}if(en)location.replace("baroka_guide_en.html"+location.hash);}catch(e){}})();</script>
 <style>
 :root{ --bg:#F4F6F9; --card:#fff; --ink:#16202B; --soft:#55606E; --line:#DCE3EA; --accent:#13214A; --navy:#13214A; --tint:#E8EDF8; --warn:#FFF4E0; --warnInk:#8A5A12; }
 @media (prefers-color-scheme: dark){
@@ -14,7 +15,8 @@
 body{ margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.75; word-break:keep-all; }
 .bar{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); background:var(--navy); color:#fff; }
 .bar a{ color:#fff; text-decoration:none; font-weight:800; font-size:15px; background:rgba(255,255,255,.14); border-radius:10px; padding:6px 12px; }
-.bar b{ font-size:16px; }
+.bar b{ font-size:16px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bar a{ white-space:nowrap; flex:none; }
 .wrap{ max-width:720px; margin:0 auto; padding:16px max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 60px) max(16px, env(safe-area-inset-left)); }
 h1{ font-size:24px; margin:6px 0 4px; }
 .lede{ color:var(--soft); font-size:14.5px; margin:0 0 16px; }
@@ -34,7 +36,7 @@ li{ margin-bottom:5px; }
 </style>
 </head>
 <body>
-<div class="bar"><a href="home.html">‹ 바로카</a><b>📘 바로카 사용설명서</b></div>
+<div class="bar"><a href="home.html">‹ 바로카</a><b>📘 바로카 사용설명서</b><a href="baroka_guide_en.html" style="margin-left:auto">English</a></div>
 <div class="wrap">
 <h1>📘 바로카 사용설명서</h1>
 <p class="lede">바로카는 <b>차 번호만 알면 차주에게 바로 연락</b>하는 앱입니다. 차를 막았을 때 · 라이트나 창문이 켜져 있을 때 · 접촉이나 긁힘을 알릴 때, 서로 전화번호를 모른 채 전화 · 문자 · 사진으로 연락합니다. 차 앞 유리에 휴대폰 번호를 붙여 둘 필요가 없어요.</p>

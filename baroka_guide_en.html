@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13214A">
+<title>Baroka User Guide</title>
+<style>
+:root{ --bg:#F4F6F9; --card:#fff; --ink:#16202B; --soft:#55606E; --line:#DCE3EA; --accent:#13214A; --navy:#13214A; --tint:#E8EDF8; --warn:#FFF4E0; --warnInk:#8A5A12; }
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0B111B; --card:#151E2B; --ink:#E2E8F0; --soft:#9AA8B8; --line:#273445; --accent:#8FA8FF; --navy:#141B2B; --tint:#1A2440; --warn:#2E2614; --warnInk:#F2C94C; }
+}
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.75; word-break:keep-all; }
+.bar{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); background:var(--navy); color:#fff; }
+.bar a{ color:#fff; text-decoration:none; font-weight:800; font-size:15px; background:rgba(255,255,255,.14); border-radius:10px; padding:6px 12px; }
+.bar b{ font-size:16px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bar a{ white-space:nowrap; flex:none; }
+.wrap{ max-width:720px; margin:0 auto; padding:16px max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 60px) max(16px, env(safe-area-inset-left)); }
+h1{ font-size:24px; margin:6px 0 4px; }
+.lede{ color:var(--soft); font-size:14.5px; margin:0 0 16px; }
+.toc{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:18px; }
+.toc b{ display:block; margin-bottom:6px; font-size:14px; }
+.toc a{ display:inline-block; margin:3px 10px 3px 0; color:var(--accent); text-decoration:none; font-size:13.5px; font-weight:700; }
+section{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 18px 10px; margin-bottom:14px; scroll-margin-top:64px; }
+h2{ font-size:18px; margin:0 0 10px; }
+h3{ font-size:15px; margin:14px 0 4px; }
+p{ margin:0 0 10px; font-size:14.5px; }
+ol,ul{ margin:0 0 10px; padding-left:22px; font-size:14.5px; }
+li{ margin-bottom:5px; }
+.tip{ background:var(--tint); border-radius:12px; padding:10px 13px; font-size:13.5px; margin:8px 0 12px; }
+.warn{ background:var(--warn); color:var(--warnInk); border-radius:12px; padding:10px 13px; font-size:13.5px; margin:8px 0 12px; font-weight:600; }
+.k{ display:inline-block; background:var(--tint); border-radius:6px; padding:0 6px; font-weight:700; font-size:13.5px; }
+.foot{ text-align:center; color:var(--soft); font-size:12.5px; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="home.html">‹ Baroka</a><b>📘 Baroka Guide</b><a href="baroka_guide.html?lang=ko" style="margin-left:auto">한국어</a></div>
+<div class="wrap">
+<h1>📘 Baroka User Guide</h1>
+<p class="lede">Baroka lets you <b>reach a car’s owner with just the plate number</b>. When a car is blocking you, has its lights or windows left on, or you need to report a scrape, you can call, text or send photos without either side knowing the other’s phone number. No more phone numbers on the dashboard.</p>
+<nav class="toc"><b>Contents</b>
+  <a href="#a">🔎 Contact a car owner (anyone)</a><br>
+  <a href="#b1">1. Sign up · Log in</a><a href="#b2">2. Register your car</a><a href="#b3">3. Dashboard sign · QR sticker</a><a href="#b4">4. Messages received</a><a href="#b5">5. New plate · Sold car</a>
+  <a href="#c">🖼 Car gallery</a><a href="#d">⚙️ Settings · More</a><a href="#e">❓ Troubleshooting</a>
+</nav>
+
+<section id="a"><h2>🔎 Contact a car owner (anyone · no sign-up)</h2>
+  <ol>
+    <li>On the first screen, use the <span class="k">🔎 Contact owner</span> tab.</li>
+    <li>Type the plate number (e.g. 12가 3456) in the plate box and tap find. Or use <span class="k">📷 Scan plate</span> to read it with the camera, or <span class="k">▦ Scan QR</span> on the car’s sign.</li>
+    <li>When the owner is found, <b>call</b> or send a <b>text · photo</b>. Neither your number nor theirs is shown.</li>
+  </ol>
+  <div class="tip">💡 Typical uses: 🚗 a car blocking you · 💡 lights or windows left on · 📸 a bump or scratch, with photos.</div>
+  <div class="warn">🚨 For accidents or emergencies, call 112 · 119 first.</div>
+</section>
+
+<section id="b1"><h2>1. Sign up · Log in (car owners)</h2>
+  <ul>
+    <li>Tap <span class="k">🚗 My car</span> on the first screen or <span class="k">⚙ Manage car</span> at the top right, and sign up with just a nickname and password. A Garimcall account also works.</li>
+    <li>Please <b>allow</b> notifications — otherwise you won’t know when someone contacts you.</li>
+  </ul>
+</section>
+
+<section id="b2"><h2>2. Register your car</h2>
+  <ol>
+    <li>Register your plate number under <span class="k">🚗 My car</span>. One payment covers it <b>until you change cars</b>.</li>
+    <li>First-time setup guides you in 3 steps: <b>register the plate → attach the QR sticker → send a test message</b>.</li>
+  </ol>
+  <ul>
+    <li>Each car gets a plate card with messages · sticker · sign · car management.</li>
+    <li>If someone else registered the same plate, a notice appears. If you bought the car, that’s fine; if it looks wrong, contact us.</li>
+  </ul>
+</section>
+
+<section id="b3"><h2>3. Dashboard sign · QR sticker</h2>
+  <ul>
+    <li><span class="k">🔺 Dashboard sign</span>: print a sign to stand inside the windshield.</li>
+    <li><span class="k">🏷 QR sticker</span>: a QR for the car. Scanning it opens this car’s contact screen.</li>
+    <li>No number is written anywhere, so there’s nothing to leak.</li>
+  </ul>
+</section>
+
+<section id="b4"><h2>4. Messages received</h2>
+  <ul>
+    <li>When someone contacts you, you get a notification and “You have N messages” appears at the top of the first screen.</li>
+    <li>Read texts and photos in <span class="k">📨 View messages</span> and reply only if you want to.</li>
+    <li>Keep the messages screen open to be alerted the moment something arrives. You can toggle call · text sounds and urgent (push) alerts.</li>
+  </ul>
+</section>
+
+<section id="b5"><h2>5. New plate · Sold car</h2>
+  <ul>
+    <li>New plate number: <span class="k">🔁 I changed my plate</span> (paid).</li>
+    <li>Sold or scrapped the car: <span class="k">🗑 I sold the car</span> removes it <b>for free</b>. After that, the QR and sign no longer reach you.</li>
+  </ul>
+</section>
+
+<section id="c"><h2>🖼 Car gallery</h2>
+  <ul>
+    <li><b>Everyone’s gallery</b>: browse car photos, scenery and care tips and tap ♥. Plate numbers aren’t shown.</li>
+    <li><b>My gallery</b>: registering a car gives you 4 free frames. Add a caption, make photos public or private, or delete them. Extra frames are a one-time purchase with no expiry.</li>
+    <li>Report problem photos or hide a particular person’s photos.</li>
+  </ul>
+</section>
+
+<section id="d"><h2>⚙️ Settings · More</h2>
+  <ul>
+    <li><span class="k">🌙</span> night mode · <span class="k">EN</span> English at the top.</li>
+    <li><b>Open straight to the plate camera</b>: when on, the app opens ready to scan a plate.</li>
+    <li>A referral agency code can be entered within 30 days of signing up.</li>
+    <li>You can delete your account inside the app.</li>
+  </ul>
+</section>
+
+<section id="e"><h2>❓ Troubleshooting</h2>
+  <h3>“Owner not found”</h3>
+  <p>That car may not be registered with Baroka, or the owner removed it. Please double-check the number.</p>
+  <h3>Someone contacted me but I got no alert</h3>
+  <p>Phone Settings → Apps → Baroka → allow notifications, and exclude it from battery saving. Also check the alert toggles on the messages screen.</p>
+  <p>More questions? Use 💬 Help center (auto answers · 1:1 inquiries) 🙏</p>
+</section>
+<p class="foot">As of December 8, 2026 · Screens and features may change with app updates.<br>WeaveApp Solution · weapps.kr@gmail.com</p>
+</div>
+</body>
+</html>
