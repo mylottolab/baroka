@@ -299,8 +299,8 @@ main{ flex:1; display:flex; align-items:center; justify-content:center; padding:
     <div class="state-error" id="stateError">
       <div class="big">🔍</div>
       <h2 data-i18n="notFoundTitle">등록 정보를 찾을 수 없어요</h2>
-      <p data-i18n="notFoundDesc">QR이 손상되었거나, 이미 처리된(삭제된) 등록일 수 있어요.<br><span data-i18n="searchYourself">직접 검색해보시겠어요?</span></p>
-      <a href="index.html" data-i18n="searchDirectly">번호·이름으로 검색하기</a>
+      <p data-i18n="notFoundDesc">QR이 손상되었거나, 차주가 등록을 지웠을 수 있어요.<br><span data-i18n="searchYourself">직접 검색해보시겠어요?</span></p>
+      <a href="home.html" data-i18n="searchDirectly">차 번호로 찾기</a>
     </div>
 
     <div class="state-error" id="stateExpired" style="display:none;">
@@ -529,8 +529,8 @@ const I18N = {
     alertPhotoSendFail: '사진을 보내지 못했어요. 잠시 후 다시 시도해주세요.',
     alertMsgSendFail: '메시지를 보내지 못했어요. 잠시 후 다시 시도해주세요.',
     checking: '확인하는 중…', notFoundTitle: '등록 정보를 찾을 수 없어요',
-    notFoundDesc: 'QR이 손상되었거나, 이미 처리된(삭제된) 등록일 수 있어요.<br>직접 검색해보시겠어요?',
-    searchDirectly: '번호·이름으로 검색하기',
+    notFoundDesc: 'QR이 손상되었거나, 차주가 등록을 지웠을 수 있어요.<br>직접 검색해보시겠어요?',
+    searchDirectly: '차 번호로 찾기',
     expiredTitle: '연결이 잠시 중단되어 있어요',
     // 2026-09-28: 1회용 임시연락처
     tmpTitle: '번호 없이 연락하세요', tmpSub: '임시연락처 · {left} · 서로의 번호는 드러나지 않습니다',
@@ -604,7 +604,7 @@ const I18N = {
     alertMsgSendFail: 'Could not send the message. Please try again shortly.',
     checking: 'Checking…', notFoundTitle: 'Registration not found',
     notFoundDesc: "The QR may be damaged, or this registration may have been removed.<br>Would you like to search instead?",
-    searchDirectly: 'Search by number or name',
+    searchDirectly: 'Find by plate number',
     expiredTitle: 'Connection is temporarily unavailable',
     tmpTitle: 'Reach them without a number', tmpSub: 'One-time card · {left} · neither number is shown',
     tmpDays: '{n} days left', tmpHours: '{n} hours left',

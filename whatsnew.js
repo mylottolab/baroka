@@ -29,7 +29,9 @@
     '👉 Tip added: long-press a home-screen icon to move it where you want'
   ];
   NEWS.wafa = [
-    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀝니다 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms change on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
+    { d: '2026.12.07', ko: ['🧭 아래 메뉴를 어느 화면에서나 같게 — 전화 · 연락처 · 사용량 · 요금 · 나', '🎨 연락처 · 별칭 화면도 와파 색으로, 휴대폰 주간 · 야간 설정을 따라요', '📱 작은 폰에서도 음성 · 영상 · 문자 단추가 가려지지 않게', '⚙️ 「나 · 설정」에서 처음 화면 · 메인 전화를 쉬운 말로 바꾸기'],
+                       en: ['🧭 The same bottom menu on every screen: Phone · Contacts · Usage · Plans · Me', '🎨 Contacts and alias screens now use WAFA colors and follow your light/dark setting', '📱 Voice, video and text buttons stay visible on small phones', '⚙️ Change the first screen and main line in plain words under Me · Settings'] },
+    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀌었어요 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms changed on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
     { d: '2026.11.23', ko: ['📵 없는 번호를 누르면 「현재 개통되지 않은 번호」 안내가 누른 번호 바로 위에 노란 글씨로',
                             '📱 별칭 번호판을 한 화면에 — 위쪽 이용권 띠는 얇게, ⌫ 지움은 번호 옆으로(꾸욱 = 모두 지움)'],
                        en: ['📵 Unknown numbers: a yellow “number not in service” note right above the number you dialed',
@@ -38,7 +40,9 @@
                        en: ['⭐ Speed dial on the WAFA keypad: hold 1–9 to call · number slots show 🔢', DIAL_EN, LANG_EN] }
   ];
   NEWS.burum = [
-    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀝니다 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms change on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
+    { d: '2026.12.08', ko: ['☰ 연락처 · 통화기록 · 나 화면 위쪽 단추를 「☰ 메뉴」 하나로 — 화면이 넓어졌어요', '☎ 다이얼 첫 화면 아래 메뉴 이름이 잘리지 않게', '📞 통화기록 안내 문구를 지금 기능에 맞게'],
+                       en: ['☰ Top buttons on Contacts, Calls and Me are now in one “☰ Menu”: more room for your list', '☎ Menu names under the dial no longer get cut off', '📞 Updated the notes on the Calls screen'] },
+    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀌었어요 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms changed on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
     { d: '2026.11.24', ko: ['⇆ 새 첫 화면 — 왼쪽 초록 [부름](모든 사람과 소통) · 오른쪽 주황 [누름](한 사람과 1:1 핫라인), 누르면 각 다이얼로',
                             '📱 「앱을 열면 처음에」 갈림길 · 부름 · 누름 중에서 골라 두기 (갈림길 화면 아래, 언제든 바꾸기)',
                             '🟢 누름 화면 아래 초록 [부름 사용하러 가기] · 🟠 부름 위쪽 로그아웃 옆 주황 [누름 사용하러 가기]',
@@ -57,7 +61,9 @@
                        en: ['🔢 Speed dial holds aliases and plain numbers · number slots show 🔢', DIAL_EN, LANG_EN, REPLY_EN] }
   ];
   NEWS.nureum = [
-    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀝니다 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms change on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
+    { d: '2026.12.08', ko: ['👆 첫 화면에서 라인 아이콘이 맨 위로 — 누르면 바로 그 사람', '🏷 긴 라인 이름도 두 줄까지 다 보여요', '🛠 이용권 화면에 문제가 생기면 쉬운 안내와 [다시 해 보기]'],
+                       en: ['👆 Your line icons now come first on the home screen', '🏷 Long line names show in full (up to two lines)', '🛠 Clear message and a Retry button if the plan screen can’t load'] },
+    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀌었어요 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms changed on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
     { d: '2026.11.24', ko: ['⇆ 부름 앱 첫 화면에서 오른쪽 주황 [누름]을 누르면 바로 누름 다이얼', '🟢 아래쪽 단추 이름이 [부름 사용하러 가기](초록)로'],
                        en: ['⇆ In the Burum app, tap orange [Nureum] on the first screen to open the Nureum dial', '🟢 The bottom button is now green [Use Burum]'] },
     { d: '2026.11.23', ko: NU_23_KO, en: NU_23_EN },
@@ -65,13 +71,17 @@
                        en: ['🌐 Nureum now in English · EN/KO button at the top', '☎ Nureum dial home · [☎ Dial] at the top of the list to go back'] }
   ];
   NEWS.baronu = [
-    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀝니다 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms change on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
+    { d: '2026.12.08', ko: ['☎ 다이얼 첫 화면 아래 메뉴 이름이 잘리지 않게', '🏷 긴 핫라인 이름도 두 줄까지 다 보여요', '🛠 이용권 화면에 문제가 생기면 쉬운 안내와 [다시 해 보기]'],
+                       en: ['☎ Menu names under the dial no longer get cut off', '🏷 Long hotline names show in full (up to two lines)', '🛠 Clear message and a Retry button if the plan screen can’t load'] },
+    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀌었어요 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms changed on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
     { d: '2026.11.23', ko: NU_23_KO.concat(['🏠 안드로이드에서 바탕화면 아이콘 놓기가 안 되던 문제 고침']),
                        en: NU_23_EN.concat(['🏠 Fixed adding the home-screen icon on Android']) },
     { d: '2026.11.22', ko: [DIAL_KO, LANG_KO, REPLY_KO], en: [DIAL_EN, LANG_EN, REPLY_EN] }
   ];
   NEWS.aliascall = [
-    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀝니다 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms change on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
+    { d: '2026.12.08', ko: ['🎁 긴급 QR 등록 화면 안내를 바로잡았어요 — 가입하면 7일 동안 무료로 써 보실 수 있어요', '🏷 한글 화면의 영어 이름을 「가림콜」로 통일', '💳 이용권 화면 카드가 좁은 폰에서도 넉넉하게'],
+                       en: ['🎁 Fixed the note on the emergency QR sign-up screen: new accounts get a 7-day free trial', '🏷 Consistent “Garimcall” naming on Korean screens', '💳 Plan cards now fit narrow phones'] },
+    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀌었어요 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms changed on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
     { d: '2026.11.23', ko: ['📞 다이얼 가운데 위쪽 반원 = 전화 걸기(큰 번호판) · 아래 반원 = 수신 대기',
                             '⚡ 단축회선/단축번호 — 일반 번호도 1~9 칸에 넣어 꾸욱 누르면 바로 전화(🔢 표시)',
                             '🔢 작은 번호판도 바로 누르기 · 두 번 톡(또는 ⤢)하면 큰 번호판',
@@ -84,14 +94,16 @@
                        en: [DIAL_EN, '↩ Link back to the dial from the classic screen', LANG_EN, REPLY_EN] }
   ];
   NEWS.baroka = [
-    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀝니다 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms change on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
+    { d: '2026.12.08', ko: ['📱 작은 폰에서도 위쪽 「바로카」 이름이 가려지지 않게', '🔎 QR을 못 찾을 때 [차 번호로 찾기]로 바로', '🔔 받은 연락 화면 안내를 쉬운 말로'],
+                       en: ['📱 The Baroka name no longer hides behind buttons on small phones', '🔎 If a QR can’t be found, jump straight to plate search', '🔔 Clearer wording on the incoming screen'] },
+    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀌었어요 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms changed on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
     { d: '2026.11.22', ko: ['🚗 새 첫 화면 — 「차 주인에게 연락」 · 「내 차」 두 갈래, 내 차 번호판 카드, 처음 설정 3단계(시험 연락)',
                             '↩ 예전 화면에서 [새 첫 화면으로 보기]', LANG_KO, REPLY_KO],
                        en: ['🚗 New first screen: “Contact an owner” or “My car”, your plate card, 3-step setup with a test contact',
                             '↩ [See the new first screen] from the old one', LANG_EN, REPLY_EN] }
   ];
   NEWS.dangol = [
-    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀝니다 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms change on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
+    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀌었어요 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms changed on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
     { d: '2026.11.22', ko: ['🏪 새 첫 화면 — 「가게에 묻기」 · 「내 가게」 두 갈래, 가게 간판 카드, 처음 설정 3단계(시험 문의)',
                             '🌐 사장님 화면 영어 전환 · 첫 화면 한/EN 단추',
                             '↩ 손님 화면 [‹ 뒤로] · [🏠 처음으로], 문의 칸 안내 글을 알기 쉽게', REPLY_KO],
@@ -100,7 +112,9 @@
                             '↩ [‹ Back] · [🏠 Home] on customer screens, clearer question box hints', REPLY_EN] }
   ];
   NEWS.dantok = [
-    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀝니다 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms change on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
+    { d: '2026.12.07', ko: ['🚪 내 방 문에 방 이름이 두 줄까지 다 보여요', '🔗 초대 링크로 오면 초대 카드가 맨 위에 — 별명만 적고 바로 들어가기', '📣 알림 팝업은 한 번 보면 위쪽 얇은 띠로 접혀 대화를 가리지 않아요', '➕ 새 방 만들기를 더 쉽게 — 방장 자리비움 설정은 「더 정하기」 안으로'],
+                       en: ['🚪 Room names now show in full (up to two lines) on your room doors', '🔗 Invite links open with the invite card at the top: just add a nickname and join', '📣 Notice pop-ups fold into a slim bar after you see them, so they no longer cover the chat', '➕ Simpler new-room form: the host-away setting moved under “More options”'] },
+    { d: '2026.11.27', ko: ['📜 12월 4일부터 이용약관이 바뀌었어요 — 범죄 · 불법 이용 금지와 수사 협조, 부정 이용 방지 조항이 더해집니다(약관 · 개인정보처리방침에서 볼 수 있어요)'], en: ['📜 Our Terms changed on December 4: new clauses banning criminal or illegal use, on cooperation with lawful investigations, and on preventing abuse (see Terms and Privacy Policy)'] },
     { d: '2026.11.23', ko: ['🙋 자기소개 · 인사 코너 — 방 안 ☰ → 「자기소개 · 인사 보기」. 사진이나 20초 영상 + 인사 글을 카톡처럼 줄지어 보고, 들어온 순 · 최근 · 이름 · 방장 먼저로 줄 세우기',
                             '🎞 목록에서는 영상이 움직이지 않고 첫 장면 + ▶ 만 — 눌렀을 때만 재생'],
                        en: ['🙋 Introductions corner: in a room tap ☰ → “See introductions”. A photo or 20-second video plus a greeting for each member, sorted by joined, recent, name or host first',
