@@ -71,7 +71,8 @@ const DANGOL_PACKAGE = 'com.weaveapp.dangol';   // 🏪 2026-11-15 단골창구 
 const DANTOK_PACKAGE = 'com.weaveapp.dantok';   // 💬 2026-11-17 단톡방 앱
 const YAJA_PACKAGE = 'com.weaveapp.yajatime';      // 🗣 2026-12-04 야자타임공화국 앱 (상품 yaja_… = 단톡방 dantok_… 과 같은 것)
 const BOSS_PACKAGE = 'com.weaveapp.bossrepublic';  // 👑 2026-12-04 BOSS공화국 앱 (상품 boss_… = 단톡방 dantok_… 과 같은 것)
-function pkgOf(productId: string) { const p = String(productId || ''); return p.startsWith('baroka_') ? BAROKA_PACKAGE : p.startsWith('dangol_') ? DANGOL_PACKAGE : p.startsWith('dantok_') ? DANTOK_PACKAGE
+const DANGOLBANG_PACKAGE = 'com.weaveapp.dangolbang';   // 🏠 2026-12-09 단골방 앱
+function pkgOf(productId: string) { const p = String(productId || ''); return p.startsWith('baroka_') ? BAROKA_PACKAGE : p.startsWith('dangol_') ? DANGOL_PACKAGE : p.startsWith('dantok_') ? DANTOK_PACKAGE : p.startsWith('dangolbang_') ? DANGOLBANG_PACKAGE
   : p.startsWith('yaja_') ? YAJA_PACKAGE : p.startsWith('boss_') ? BOSS_PACKAGE : PACKAGE; }
 /* 야자 · 보스 앱 상품은 단톡방 상품과 같은 것으로 처리합니다 (스토어에 물어볼 때만 원래 번호를 씀) */
 function skuKey(productId: string) { return String(productId || '').replace(/^(yaja|boss)_/, 'dantok_'); }
@@ -82,7 +83,7 @@ const APPLE_METHOD = 'app_store';
    nominal = 상품 이름의 개월수 (3 · 6 · 12) — hotlines.duration_months 에 적습니다
    🔴 2026-09-28 — hotlines.duration_months 에는 DB 가 정한 숫자만 들어갑니다
      (hotlines_duration_months_check). 4 · 7 · 13 을 넣었다가 회선이 안 만들어졌습니다. */
-type Sku = { kind: 'emergency' | 'line' | 'pro' | 'listing' | 'usage' | 'number' | 'baroka' | 'dangol' | 'dantok'; baroka?: 'reg' | 'change' | 'g20' | 'g60'; months: number; nominal: number; price: number; tier?: string;
+type Sku = { kind: 'emergency' | 'line' | 'pro' | 'listing' | 'usage' | 'number' | 'baroka' | 'dangol' | 'dantok' | 'dangolbang'; baroka?: 'reg' | 'change' | 'g20' | 'g60'; months: number; nominal: number; price: number; tier?: string;
              persons?: 2 | 4; capGb?: number; ocrPro?: boolean; dgPlan?: 'basic' | 'plus' | 'premium'; dgAddon?: 'voice300' | 'video100' | 'store1g' };
 
 /* 🔴 화면 · Play Console 과 **같아야** 합니다. 지운 번호는 다시 못 씁니다. */
@@ -150,6 +151,9 @@ const SKUS: Record<string, Sku> = {
   dantok_room_10g: { kind: 'dantok', months: 12, nominal: 12, price: 7900 },
   dantok_gal_5g:   { kind: 'dantok', months: 12, nominal: 12, price: 4900 },
   dantok_gal_15g:  { kind: 'dantok', months: 12, nominal: 12, price: 9900 },
+  /* 🏠 2026-12-09 단골방 앱(com.weaveapp.dangolbang) — 방 이용권 1년(자동 결제 없음, 애플은 끝에 _nr).
+     usageTargetId = 방 번호, usageKind 'dangolbang_owner' = 사장님으로 결제. 넣는 일은 dgb_pass_grant 가 합니다 */
+  dangolbang_room_1y: { kind: 'dangolbang', months: 12, nominal: 12, price: 9900 },
   baroka_g20:    { kind: 'baroka', baroka: 'g20',    months: 0, nominal: 0, price: 1100 },
   baroka_g60:    { kind: 'baroka', baroka: 'g60',    months: 0, nominal: 0, price: 2200 },    // 명의 이전 수수료(받는 분)
 };
@@ -505,6 +509,7 @@ Deno.serve(async (req) => {
       };
       if (sku.kind === 'dangol') row.google_action = 'dangol';
       if (sku.kind === 'dantok') row.google_action = 'dantok';
+      if (sku.kind === 'dangolbang') row.google_action = 'dangolbang';
       if (sku.kind === 'usage') {
         row.amount_minor_units = sku.price * Math.max(1, Number(info.quantity || 1));
         row.google_action = 'usage';
@@ -569,6 +574,29 @@ Deno.serve(async (req) => {
       }
       console.log('[ac-google-verify] ✓ 단톡방', productId, userId);
       return reply({ ...g, sku: skuKey(productId) });
+    }
+
+    /* 🏠 2026-12-09 — 단골방: 방 이용권 1년(훈장 · 사장님). 못 넣으면 acknowledge 안 함 → 구글 자동 환불 */
+    if (sku.kind === 'dangolbang') {
+      const { data: g, error: ge } = usageTargetId
+        ? await supabase.rpc('dgb_pass_grant', { p_room: String(usageTargetId), p_user: userId, p_store: apple ? 'apple' : 'google',
+            p_tx: String(purchaseToken), p_as_owner: usageKind === 'dangolbang_owner' })
+        : { data: null, error: { message: 'no room' } } as any;
+      if (ge || !g || !g.ok) {
+        console.error('[ac-google-verify] 🔴 단골방 이용권을 넣지 못했습니다:', ge?.message || g?.error);
+        await supabase.from('payments').update({ status: 'failed' }).eq('id', pay.id);
+        return reply({ ok: false, consume: false, noTarget: true, error: apple
+          ? '방을 찾지 못했습니다. 고객센터로 문의해 주세요.'
+          : '방을 찾지 못했습니다. 결제는 곧 자동으로 취소됩니다.' });
+      }
+      await supabase.from('payments').update({ status: 'completed', completed_at: new Date().toISOString() }).eq('id', pay.id);
+      if (!apple && !info.acknowledgementState) {
+        const ack = await fetch(url + ':acknowledge', { method: 'POST',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+        if (!ack.ok) console.error('[ac-google-verify] 🔴 acknowledge 실패(단골방):', (await ack.text()).slice(0, 300));
+      }
+      console.log('[ac-google-verify] ✓ 단골방', productId, userId, usageTargetId);
+      return reply({ ok: true, kind: 'dangolbang', planUntil: g.plan_until, owner: !!g.owner, dup: !!g.dup });
     }
 
     /* 🔴 2026-11-03 — 바로카: 권 1장만 드리고 끝(긴급 구독 · 체험 덤 없음). 못 드리면 acknowledge 안 함 → 구글 자동 환불 */
