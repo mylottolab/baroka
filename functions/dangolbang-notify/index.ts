@@ -1,7 +1,7 @@
 // =====================================================================
 // 🏠 단골방 — dangolbang-notify Edge Function (가림 서버 · 2026-12-09)
 //   글 · 주문 · 주문 응답 · 새 특가를 보낸 사람 화면이 부릅니다 → 받을 사람 휴대폰에 알림.
-//     POST /functions/v1/dangolbang-notify   { msg: <글 번호> }   (로그인 토큰으로)
+//     POST /functions/v1/dangolbang-notify   { msg: <글 번호> } 또는 { dm: <쪽지 번호> }   (로그인 토큰으로)
 //   ✅ Verify JWT 는 켠 채로 배포합니다.
 //   누구에게 보낼지는 dgb_notify_targets() 가 정합니다(38_dangolbang_notify.sql):
 //     새 주문 → 사장님 · 주문 응답 → 주문한 손님 · 새 특가 · 사장님 글 → 「사장님 글 · 특가 알림」 켠 단골
@@ -116,7 +116,13 @@ async function sendOne(projectId: string, accessToken: string, token: string, pa
 /* 알림 모양: 같은 방 알림은 한 줄로 겹치고(tag), 주문 · 주문 응답은 따로 남깁니다 */
 function payload(r: any): any {
   const url = 'room.html?r=' + r.room_id;
-  const tag = (r.kind === 'order' || r.kind === 'order_reply' ? 'dgbo-' : 'dgb-') + r.room_id;
+  const tag = (r.kind === 'order' || r.kind === 'order_reply' ? 'dgbo-' : r.kind === 'dm' ? 'dgbd-' : 'dgb-') + r.room_id;
+  if (r.kind === 'dm') return {
+    notification: { title: r.title, body: r.body },
+    data: { kind: 'dangolbang', what: 'dm', room: String(r.room_id), url: 'dm.html', title: r.title, body: r.body },
+    android: { priority: 'HIGH', notification: { channel_id: 'dangolbang_dm', sound: 'default', tag } },
+    apns: { headers: { 'apns-priority': '10', 'apns-push-type': 'alert', 'apns-collapse-id': tag }, payload: { aps: { sound: 'default', 'thread-id': tag } } },
+  };
   return {
     notification: { title: r.title, body: r.body },
     data: { kind: 'dangolbang', what: String(r.kind), room: String(r.room_id), url, title: r.title, body: r.body },
@@ -127,8 +133,9 @@ function payload(r: any): any {
 }
 
 let GT: { at: string; sa: any; exp: number } | null = null;
-async function sendForMsg(admin: any, msg: number, user: string): Promise<{ sent: number; dropped: number }> {
-  const tg = await admin.rpc('dgb_notify_targets', { p_msg: msg, p_user: user });
+async function sendForMsg(admin: any, msg: number, user: string, dm = false): Promise<{ sent: number; dropped: number }> {
+  const tg = dm ? await admin.rpc('dgb_dm_notify_targets', { p_dm: msg, p_user: user })
+               : await admin.rpc('dgb_notify_targets', { p_msg: msg, p_user: user });
   if (tg.error) { console.error('[dangolbang] 🔴 targets', JSON.stringify(tg.error)); throw new Error('targets'); }
   const rows = (tg.data || []).filter((r: any) => r.token);
   if (!rows.length) return { sent: 0, dropped: 0 };
@@ -160,12 +167,13 @@ Deno.serve(async (req) => {
   try {
     const admin = createClient(SUPABASE_URL, SERVICE);
     const body = await req.json().catch(() => ({}));
-    const msg = Number(body.msg);
+    const isDm = body.dm != null;
+    const msg = Number(isDm ? body.dm : body.msg);
     const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     if (!Number.isInteger(msg) || msg <= 0 || !jwt) return json({ error: 'bad_request' }, 400);
     const u = await admin.auth.getUser(jwt);
     if (u.error || !u.data?.user) return json({ error: 'login' }, 401);
-    const r = await sendForMsg(admin, msg, u.data.user.id);
+    const r = await sendForMsg(admin, msg, u.data.user.id, isDm);
     return json({ ok: true, ...r });
   } catch (err) {
     console.error('[dangolbang-notify] 🔴', err);
