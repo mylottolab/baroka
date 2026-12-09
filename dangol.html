@@ -16,6 +16,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="dangol_call.js"></script>
+<script src="homeicon.js?v=20261210a"></script>
 <style>
 :root{ --bg:#F2F5F4; --card:#fff; --ink:#12302E; --sub:#4E6462; --line:#DCE3DE; --teal:#123F3D; --teal2:#1F6F6B; --coral:#E8734A; --tint:#E4EFEE; --warn:#8A4B00; --warnbg:#FFF2D9; --red:#B4232A; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#111816; --card:#1A2422; --ink:#E6EEEC; --sub:#9DB0AD; --line:#2C3A37; --tint:#1E3532; --warn:#F2C46B; --warnbg:#3A2E14; --red:#FF8A8A; color-scheme:dark; } }
@@ -193,6 +194,7 @@ async function desk(code){
   try { d = await rpc('dg_desk', { p_code: code }); } catch (e) { A.innerHTML = '<div class="card"><b class="h">' + esc(errMsg(e)) + '</b></div><a class="btn g" href="dangol.html">' + T('단골창구 입구', 'Dangol home') + '</a>'; return; }
   if (!d || !d.ok) { A.innerHTML = '<div class="card"><b class="h">' + esc((d && d.name ? d.name + ' — ' : '') + errMsg(d)) + '</b></div><a class="btn g" href="dangol.html">' + T('단골창구 입구', 'Dangol home') + '</a>'; return; }
   D = d; document.title = d.name + T(' 단골창구', ' — Dangol');
+  try { HomeIcon.set(d.name, d.photo ? photoUrl(d.photo) : null, '#123F3D'); } catch (e) {}   // 📌 2026-12-10 가게 바로가기 아이콘
   var h = '';
   /* 📢 2026-11-16 가게 공지 · 지금 상태 (14_dangol_notice_auto.sql) */
   if (d.notice) h += '<div class="card nb"><span style="font-size:22px">📢</span><b>' + esc(d.notice) + '</b></div>';
@@ -223,9 +225,11 @@ async function desk(code){
         '<div class="callbar">' + (d.call ? '<button class="btn" id="vc" type="button">📞 ' + T('음성 통화', 'Voice call') + '</button>' : '') +
         (d.vcall ? '<button class="btn c" id="vv" type="button">🎥 ' + T('영상 통화', 'Video call') + '</button>' : '') + '</div></div>'
        : (d.plan && d.plan !== 'basic' ? '<div class="card aw"><p>📞 ' + T('지금은 사장님이 통화를 받지 않아요. 글로 남겨 주세요.', 'The owner is not taking calls now. Please leave a message.') + '</p></div>' : '')) +
+    '<button class="btn g" id="pinShop" type="button">📌 ' + T('이 가게를 바탕화면에 바로가기로', 'Add this shop to your home screen') + '</button>' +
     '<div style="text-align:center"><button class="link" id="report" type="button">🚩 ' + T('이 가게 신고하기', 'Report this shop') + '</button></div>' +
     '<p class="foot"><a href="dangol.html" style="color:inherit">' + T('단골창구 입구', 'Dangol home') + '</a> · ' + T(DGHOST ? '단골창구 · dangol.org' : '단골창구 by 가림콜', 'Dangol · dangol.org') + '</p>';
   A.innerHTML = h;
+  var pin = $('pinShop'); if (pin) pin.onclick = function(){ HomeIcon.open({ lang: EN ? 'en' : 'ko' }); };
   if (items.length) faq(items, '');
   var fq = $('fq'); if (fq) fq.oninput = function(){ faq(items, fq.value.trim()); };
   try { $('nm').value = store('dangol_name') || ''; } catch (e) {}
