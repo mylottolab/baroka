@@ -153,7 +153,12 @@ const SKUS: Record<string, Sku> = {
   dantok_gal_15g:  { kind: 'dantok', months: 12, nominal: 12, price: 9900 },
   /* 🏠 2026-12-09 단골방 앱(com.weaveapp.dangolbang) — 방 이용권 1년(자동 결제 없음, 애플은 끝에 _nr).
      usageTargetId = 방 번호, usageKind 'dangolbang_owner' = 사장님으로 결제. 넣는 일은 dgb_pass_grant 가 합니다 */
-  dangolbang_room_1y: { kind: 'dangolbang', months: 12, nominal: 12, price: 9900 },
+  dangolbang_room_1y: { kind: 'dangolbang', months: 12, nominal: 12, price: 9900 },        // 기본형
+  dangolbang_plus_1y: { kind: 'dangolbang', months: 12, nominal: 12, price: 19800 },       // 실용형 (음성 연 3,600분 · 사진 3GB)
+  dangolbang_premium_1y: { kind: 'dangolbang', months: 12, nominal: 12, price: 33000 },    // 프리미엄형 (+ 영상 연 600분 · 사진 6GB)
+  dangolbang_voice_300: { kind: 'dangolbang', months: 0, nominal: 0, price: 3300 },        // 보충권(사장님만): 음성 +300분
+  dangolbang_video_100: { kind: 'dangolbang', months: 0, nominal: 0, price: 3300 },        // 보충권: 영상 +100분
+  dangolbang_store_1g: { kind: 'dangolbang', months: 0, nominal: 0, price: 1100 },         // 보충권: 사진 보관 +1GB
   baroka_g20:    { kind: 'baroka', baroka: 'g20',    months: 0, nominal: 0, price: 1100 },
   baroka_g60:    { kind: 'baroka', baroka: 'g60',    months: 0, nominal: 0, price: 2200 },    // 명의 이전 수수료(받는 분)
 };
@@ -580,7 +585,7 @@ Deno.serve(async (req) => {
     if (sku.kind === 'dangolbang') {
       const { data: g, error: ge } = usageTargetId
         ? await supabase.rpc('dgb_pass_grant', { p_room: String(usageTargetId), p_user: userId, p_store: apple ? 'apple' : 'google',
-            p_tx: String(purchaseToken), p_as_owner: usageKind === 'dangolbang_owner' })
+            p_tx: String(purchaseToken), p_as_owner: usageKind === 'dangolbang_owner', p_sku: skuKey(productId) })
         : { data: null, error: { message: 'no room' } } as any;
       if (ge || !g || !g.ok) {
         console.error('[ac-google-verify] 🔴 단골방 이용권을 넣지 못했습니다:', ge?.message || g?.error);
@@ -596,7 +601,7 @@ Deno.serve(async (req) => {
         if (!ack.ok) console.error('[ac-google-verify] 🔴 acknowledge 실패(단골방):', (await ack.text()).slice(0, 300));
       }
       console.log('[ac-google-verify] ✓ 단골방', productId, userId, usageTargetId);
-      return reply({ ok: true, kind: 'dangolbang', planUntil: g.plan_until, owner: !!g.owner, dup: !!g.dup });
+      return reply({ ok: true, kind: 'dangolbang', planUntil: g.plan_until, plan: g.plan || null, addon: g.addon || null, owner: !!g.owner, dup: !!g.dup });
     }
 
     /* 🔴 2026-11-03 — 바로카: 권 1장만 드리고 끝(긴급 구독 · 체험 덤 없음). 못 드리면 acknowledge 안 함 → 구글 자동 환불 */
