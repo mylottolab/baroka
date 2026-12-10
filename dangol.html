@@ -224,7 +224,7 @@ async function desk(code){
       (d.call || d.vcall ? '<div class="card"><b class="h">📞 ' + T('사장님과 바로 통화', 'Call the owner') + '</b><p>' + T('전화번호 없이 인터넷으로 통화해요. 서로 번호가 보이지 않아요.', 'Talk over the internet — no phone numbers are shared.') + '</p>' +
         '<div class="callbar">' + (d.call ? '<button class="btn" id="vc" type="button">📞 ' + T('음성 통화', 'Voice call') + '</button>' : '') +
         (d.vcall ? '<button class="btn c" id="vv" type="button">🎥 ' + T('영상 통화', 'Video call') + '</button>' : '') + '</div></div>'
-       : (d.plan && d.plan !== 'basic' ? '<div class="card aw"><p>📞 ' + T('지금은 사장님이 통화를 받지 않아요. 글로 남겨 주세요.', 'The owner is not taking calls now. Please leave a message.') + '</p></div>' : '')) +
+       : (d.media ? '<div class="card aw"><p>📞 ' + T('지금은 사장님이 통화를 받지 않아요. 글로 남겨 주세요.', 'The owner is not taking calls now. Please leave a message.') + '</p></div>' : '')) +
     '<button class="btn g" id="pinShop" type="button">📌 ' + T('이 가게를 바탕화면에 바로가기로', 'Add this shop to your home screen') + '</button>' +
     '<div style="text-align:center"><button class="link" id="report" type="button">🚩 ' + T('이 가게 신고하기', 'Report this shop') + '</button></div>' +
     '<p class="foot"><a href="dangol.html" style="color:inherit">' + T('단골창구 입구', 'Dangol home') + '</a> · ' + T(DGHOST ? '단골창구 · dangol.org' : '단골창구 by 가림콜', 'Dangol · dangol.org') + '</p>';
