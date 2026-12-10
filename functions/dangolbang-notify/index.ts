@@ -1,4 +1,5 @@
 // =====================================================================
+// 📞 2026-12-10 { call } 추가 — 울리는 전화 알림 (44_dangolbang_calls_photos.sql)
 // 🏠 단골방 — dangolbang-notify Edge Function (가림 서버 · 2026-12-09)
 //   글 · 주문 · 주문 응답 · 새 특가를 보낸 사람 화면이 부릅니다 → 받을 사람 휴대폰에 알림.
 //     POST /functions/v1/dangolbang-notify   { msg: <글 번호> } 또는 { dm: <쪽지 번호> }   (로그인 토큰으로)
@@ -116,6 +117,14 @@ async function sendOne(projectId: string, accessToken: string, token: string, pa
 /* 알림 모양: 같은 방 알림은 한 줄로 겹치고(tag), 주문 · 주문 응답은 따로 남깁니다 */
 function payload(r: any): any {
   const url = 'room.html?r=' + r.room_id;
+  /* 📞 2026-12-10 울리는 전화: 눌러서 그 방을 열면 받기 화면이 뜹니다(45초) */
+  if (r.kind === 'call') return {
+    notification: { title: r.title, body: r.body },
+    data: { kind: 'dangolbang', what: 'call', room: String(r.room_id), url, title: r.title, body: r.body },
+    android: { priority: 'HIGH', ttl: '45s', notification: { channel_id: 'dangolbang_call', sound: 'default', tag: 'dgbc-' + r.room_id } },
+    apns: { headers: { 'apns-priority': '10', 'apns-push-type': 'alert', 'apns-expiration': String(Math.floor(Date.now() / 1000) + 45) },
+            payload: { aps: { sound: 'default' } } },
+  };
   const tag = (r.kind === 'order' || r.kind === 'order_reply' ? 'dgbo-' : r.kind === 'dm' ? 'dgbd-' : 'dgb-') + r.room_id;
   if (r.kind === 'dm') return {
     notification: { title: r.title, body: r.body },
@@ -133,11 +142,12 @@ function payload(r: any): any {
 }
 
 let GT: { at: string; sa: any; exp: number } | null = null;
-async function sendForMsg(admin: any, msg: number, user: string, dm = false): Promise<{ sent: number; dropped: number }> {
-  const tg = dm ? await admin.rpc('dgb_dm_notify_targets', { p_dm: msg, p_user: user })
+async function sendForMsg(admin: any, msg: number | string, user: string, dm = false, call = false): Promise<{ sent: number; dropped: number }> {
+  const tg = call ? await admin.rpc('dgb_call_notify_targets', { p_call: msg, p_caller: user })
+               : dm ? await admin.rpc('dgb_dm_notify_targets', { p_dm: msg, p_user: user })
                : await admin.rpc('dgb_notify_targets', { p_msg: msg, p_user: user });
   if (tg.error) { console.error('[dangolbang] 🔴 targets', JSON.stringify(tg.error)); throw new Error('targets'); }
-  const rows = (tg.data || []).filter((r: any) => r.token);
+  const rows = (tg.data || []).map((r: any) => call ? { token: r.push_token, title: r.title, body: r.body, room_id: r.room_id, kind: 'call' } : r).filter((r: any) => r.token);
   if (!rows.length) return { sent: 0, dropped: 0 };
   if (!GT || GT.exp < Date.now()) {
     const raw = Deno.env.get('FCM_SERVICE_ACCOUNT') || Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
@@ -168,12 +178,13 @@ Deno.serve(async (req) => {
     const admin = createClient(SUPABASE_URL, SERVICE);
     const body = await req.json().catch(() => ({}));
     const isDm = body.dm != null;
-    const msg = Number(isDm ? body.dm : body.msg);
+    const isCall = typeof body.call === 'string' && /^[0-9a-f-]{36}$/.test(body.call);   // 📞 { call: '<통화 번호>' }
+    const msg = isCall ? 0 : Number(isDm ? body.dm : body.msg);
     const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-    if (!Number.isInteger(msg) || msg <= 0 || !jwt) return json({ error: 'bad_request' }, 400);
+    if ((!isCall && (!Number.isInteger(msg) || msg <= 0)) || !jwt) return json({ error: 'bad_request' }, 400);
     const u = await admin.auth.getUser(jwt);
     if (u.error || !u.data?.user) return json({ error: 'login' }, 401);
-    const r = await sendForMsg(admin, msg, u.data.user.id, isDm);
+    const r = await sendForMsg(admin, isCall ? body.call : msg, u.data.user.id, isDm, isCall);
     return json({ ok: true, ...r });
   } catch (err) {
     console.error('[dangolbang-notify] 🔴', err);
