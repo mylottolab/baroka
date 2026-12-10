@@ -51,6 +51,24 @@ summary::before{ content:'Q '; color:var(--coral); }
 .m{ border-radius:14px; padding:9px 13px; max-width:90%; font-size:15.5px; }
 .m small{ display:block; font-size:12px; color:var(--sub); font-weight:700; }
 .m.me{ align-self:flex-end; background:var(--tint); } .m.o{ align-self:flex-start; background:var(--card); border:1.5px solid var(--line); }
+/* 🏷 2026-12-11 특가 · 오늘의 요리 — 꼬리표가 줄에 주렁주렁 (49_dangol_specials.sql) */
+.spec{ position:relative; border-radius:18px; overflow:hidden; background:linear-gradient(180deg,#123F3D,#1F6F6B); padding:12px 8px 14px; }
+.spec .t{ position:relative; z-index:2; text-align:center; color:#fff; font-size:13.5px; font-weight:800; margin-bottom:2px; }
+.spec .rope{ position:absolute; left:0; right:0; top:34px; height:36px; z-index:1; pointer-events:none; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.5)); }
+.spec .hang{ position:relative; z-index:2; display:flex; justify-content:center; gap:6px; padding-top:6px; }
+.tagw{ display:flex; flex-direction:column; align-items:center; transform-origin:50% 0; animation:sway 3.2s ease-in-out infinite; }
+.tagw .str{ width:1.5px; background:rgba(255,255,255,.9); }
+.tagw .knot{ width:7px; height:7px; border-radius:4px; background:#fff; }
+.dtag{ position:relative; width:68px; margin-top:-3px; background:#FFFDF8; border-radius:12px 12px 14px 14px; box-shadow:0 6px 14px rgba(0,0,0,.3); padding:9px 4px 6px; display:flex; flex-direction:column; align-items:center; gap:3px; border:0; cursor:pointer; font:inherit; color:#1F1A16; }
+.dtag::before{ content:""; position:absolute; top:3px; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:3px; background:#DCE3DE; }
+.dtag .c{ width:48px; height:48px; border-radius:24px; background:#FDE7D2; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:17px; color:#9A3412; overflow:hidden; }
+.dtag .c img{ width:100%; height:100%; object-fit:cover; }
+.dtag .off{ position:absolute; top:-7px; right:-9px; font-size:10px; font-weight:900; color:#fff; background:#DC2626; border-radius:8px; padding:1px 5px; transform:rotate(8deg); }
+.dtag .k{ position:absolute; top:-7px; left:-8px; font-size:9.5px; font-weight:900; color:#fff; background:#E8734A; border-radius:8px; padding:1px 5px; transform:rotate(-8deg); }
+.dtag .n{ font-size:10.5px; color:#4E6462; max-width:62px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+.dtag .p{ font-size:11.5px; font-weight:900; color:#C2410C; white-space:nowrap; }
+@keyframes sway{ 0%{ transform:rotate(-3.5deg); } 50%{ transform:rotate(3.5deg); } 100%{ transform:rotate(-3.5deg); } }
+@media (prefers-reduced-motion: reduce){ .tagw{ animation:none; } }
 /* 📸 2026-11-17 우리 가게 갤러리 (23_dangol_gallery.sql) */
 .gal{ display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:var(--cell, 80px); grid-auto-flow:dense; gap:4px; }
 .gal .gp{ position:relative; border-radius:10px; overflow:hidden; background:var(--line); cursor:pointer; border:none; padding:0; }
@@ -201,6 +219,7 @@ async function desk(code){
   if (d.away) h += '<div class="card aw"><p>🌙 ' + T('지금은 영업시간이 아니에요', 'The shop is closed now') + (d.open_time ? ' (' + esc(d.open_time) + '~' + esc(d.close_time) + ')' : '') + T('. 문의를 남기시면 영업시간에 답해 드려요.', '. Leave your question and the owner will answer during opening hours.') + '</p></div>';
   else if (d.busy) h += '<div class="card bz"><p>🔕 ' + T('지금 손님이 많아 답이 조금 늦을 수 있어요. 문의는 남겨 주세요.', 'It’s busy right now, so replies may take a little longer. Please leave your question.') + '</p></div>';
   if (EN) h += '<div class="card" style="gap:6px"><p>🌐 <b>The shop’s information below is written by the owner in Korean.</b> You can ask in English — short, simple sentences work best. <a href="https://translate.google.com/translate?sl=ko&tl=en&u=' + encodeURIComponent(location.href) + '" target="_blank" rel="noopener">Translate this page ›</a></p></div>';
+  h += '<div id="spec"></div>';
   if (d.photo) h += '<img class="photo" src="' + esc(photoUrl(d.photo)) + '" alt="' + esc(d.name) + T(' 사진', ' photo') + '">';
   h += '<div class="card shop"><div class="badges"><span class="tag" style="margin:0">🏪 ' + T('단골창구', 'Dangol') + '</span>' + (d.category ? '<span class="pill">' + esc(d.category) + '</span>' : '') +
        (d.verified ? '<span class="pill ok">✅ ' + T('확인됨', 'Verified') + '</span>' : '<span class="pill pre">' + T('확인 전', 'Not verified') + '</span>') + '</div>' +
@@ -239,8 +258,36 @@ async function desk(code){
   if ($('vc')) $('vc').onclick = function(){ dial(false); };
   if ($('vv')) $('vv').onclick = function(){ dial(true); };
   if ($('cpAddr')) $('cpAddr').onclick = function(){ var t = d.address + (d.address_detail ? ' ' + d.address_detail : ''); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast(T('주소를 복사했어요. 내비에 붙여 넣으세요.', 'Address copied. Paste it into your map app.')); }, function(){ toast(t); }); };
-  loadGal(d.code);
+  loadSpec(d.code); loadGal(d.code);
   await loadThread(Q.get('t'));
+}
+/* 🏷 2026-12-11 특가 · 오늘의 요리 — 사장님이 올린 것이 가게 화면 맨 위 줄에 꼬리표로 매달려요 (49_dangol_specials.sql) */
+function won(n){ return n ? Number(n).toLocaleString('ko-KR') + T('원', ' won') : ''; }
+function firstCh(s){ var m = String(s || '').match(/[\p{L}\p{N}]/u); return m ? m[0] : '·'; }
+function hangHtml(list, title){
+  var LEN = [10, 28, 16, 32, 12];
+  return '<div class="spec"><div class="t">' + title + '</div><svg class="rope" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M-6 4 Q100 28 200 12 T406 4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div class="hang">' +
+    list.map(function(x, i){ return '<div class="tagw" style="animation-delay:-' + (i * 0.7).toFixed(1) + 's;animation-duration:' + (3 + (i % 3) * 0.4).toFixed(1) + 's"><span class="knot"></span><span class="str" style="height:' + LEN[i % 5] + 'px"></span>' +
+      '<button class="dtag" type="button" data-sp="' + i + '" aria-label="' + esc((x.kind === 'today' ? T('오늘의 요리', 'Today’s dish') : T('특가', 'Special')) + ' ' + x.title) + '">' +
+      (x.kind === 'today' ? '<span class="k">' + T('오늘', 'Today') + '</span>' : '') + (x.off ? '<span class="off">' + x.off + '%</span>' : '') +
+      '<span class="c">' + (x.p ? '<img alt="" src="' + esc(photoUrl(x.p)) + '">' : esc(firstCh(x.title))) + '</span><span class="n">' + esc(x.title) + '</span>' +
+      (x.deal || x.list ? '<span class="p">' + won(x.deal || x.list) + '</span>' : '') + '</button></div>'; }).join('') + '</div></div>';
+}
+function specView(x){
+  var v = document.createElement('div'); v.className = 'gview';
+  v.innerHTML = (x.p ? '<img alt="" src="' + esc(photoUrl(x.p)) + '">' : '') + '<p>' + (x.kind === 'today' ? '🍲 ' + T('오늘의 요리', 'Today’s dish') : '🏷 ' + T('특가', 'Special')) + ' · ' + esc(x.title) + '</p>' +
+    (x.descr ? '<p style="font-weight:500;font-size:15px;max-width:480px;text-align:center">' + esc(x.descr) + '</p>' : '') +
+    (x.deal || x.list ? '<p>' + (x.list && x.deal && x.deal < x.list ? '<s style="opacity:.6;font-weight:500">' + won(x.list) + '</s> → ' : '') + '<b style="color:#FDBA74;font-size:22px">' + won(x.deal || x.list) + '</b>' + (x.off ? ' (' + x.off + '%)' : '') + '</p>' : '') +
+    (x.until ? '<small>' + esc(x.until) + T('까지', ' (until)') + '</small>' : '') + '<small>' + T('값은 가게에서 직접 · 누르면 닫혀요', 'Pay at the shop · tap to close') + '</small>';
+  v.onclick = function(){ v.remove(); }; document.body.appendChild(v);
+}
+async function loadSpec(code){
+  var box = $('spec'); if (!box) return;
+  var sp = []; try { sp = await rpc('dg_specials', { p_code: code }); } catch (e) { return; }
+  if (!sp || !sp.length) { box.innerHTML = ''; return; }
+  var hasT = sp.some(function(x){ return x.kind === 'today'; }), hasD = sp.some(function(x){ return x.kind !== 'today'; });
+  box.innerHTML = hangHtml(sp, hasT && hasD ? T('🏷 특가 · 🍲 오늘의 요리', '🏷 Specials · 🍲 Today') : hasT ? T('🍲 오늘의 요리', '🍲 Today’s dish') : T('🏷 단골 특가', '🏷 Specials')) ;
+  box.querySelectorAll('[data-sp]').forEach(function(b){ b.onclick = function(){ specView(sp[+b.dataset.sp]); }; });
 }
 /* 📸 우리 가게 갤러리 — 사장님이 올린 신상 · 새 메뉴 · 가게 모습 (블록처럼 쌓아 보여 줍니다) */
 function galCell(){ var g = document.querySelector('.gal'); if (g) g.style.setProperty('--cell', Math.floor((g.clientWidth - 12) / 4) + 'px'); }
