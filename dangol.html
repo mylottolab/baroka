@@ -219,7 +219,7 @@ async function desk(code){
   if (d.away) h += '<div class="card aw"><p>🌙 ' + T('지금은 영업시간이 아니에요', 'The shop is closed now') + (d.open_time ? ' (' + esc(d.open_time) + '~' + esc(d.close_time) + ')' : '') + T('. 문의를 남기시면 영업시간에 답해 드려요.', '. Leave your question and the owner will answer during opening hours.') + '</p></div>';
   else if (d.busy) h += '<div class="card bz"><p>🔕 ' + T('지금 손님이 많아 답이 조금 늦을 수 있어요. 문의는 남겨 주세요.', 'It’s busy right now, so replies may take a little longer. Please leave your question.') + '</p></div>';
   if (EN) h += '<div class="card" style="gap:6px"><p>🌐 <b>The shop’s information below is written by the owner in Korean.</b> You can ask in English — short, simple sentences work best. <a href="https://translate.google.com/translate?sl=ko&tl=en&u=' + encodeURIComponent(location.href) + '" target="_blank" rel="noopener">Translate this page ›</a></p></div>';
-  h += '<div id="spec"></div>';
+  h += '<div id="spec"></div><div id="bangLink"></div>';
   if (d.photo) h += '<img class="photo" src="' + esc(photoUrl(d.photo)) + '" alt="' + esc(d.name) + T(' 사진', ' photo') + '">';
   h += '<div class="card shop"><div class="badges"><span class="tag" style="margin:0">🏪 ' + T('단골창구', 'Dangol') + '</span>' + (d.category ? '<span class="pill">' + esc(d.category) + '</span>' : '') +
        (d.verified ? '<span class="pill ok">✅ ' + T('확인됨', 'Verified') + '</span>' : '<span class="pill pre">' + T('확인 전', 'Not verified') + '</span>') + '</div>' +
@@ -258,7 +258,7 @@ async function desk(code){
   if ($('vc')) $('vc').onclick = function(){ dial(false); };
   if ($('vv')) $('vv').onclick = function(){ dial(true); };
   if ($('cpAddr')) $('cpAddr').onclick = function(){ var t = d.address + (d.address_detail ? ' ' + d.address_detail : ''); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast(T('주소를 복사했어요. 내비에 붙여 넣으세요.', 'Address copied. Paste it into your map app.')); }, function(){ toast(t); }); };
-  loadSpec(d.code); loadGal(d.code);
+  loadSpec(d.code); loadGal(d.code); loadBang(d.code);
   await loadThread(Q.get('t'));
 }
 /* 🏷 2026-12-11 특가 · 오늘의 요리 — 사장님이 올린 것이 가게 화면 맨 위 줄에 꼬리표로 매달려요 (49_dangol_specials.sql) */
@@ -280,6 +280,15 @@ function specView(x){
     (x.deal || x.list ? '<p>' + (x.list && x.deal && x.deal < x.list ? '<s style="opacity:.6;font-weight:500">' + won(x.list) + '</s> → ' : '') + '<b style="color:#FDBA74;font-size:22px">' + won(x.deal || x.list) + '</b>' + (x.off ? ' (' + x.off + '%)' : '') + '</p>' : '') +
     (x.until ? '<small>' + esc(x.until) + T('까지', ' (until)') + '</small>' : '') + '<small>' + T('값은 가게에서 직접 · 누르면 닫혀요', 'Pay at the shop · tap to close') + '</small>';
   v.onclick = function(){ v.remove(); }; document.body.appendChild(v);
+}
+/* 👥 2026-12-12 이 가게 단골방도 있으면 보여 주기 (56_dangol_bang_link.sql) */
+async function loadBang(code){
+  var el = $('bangLink'); if (!el) return;
+  try { var b = await rpc('dg_bang_of', { p_code: code }); if (!b || !b.room) return;
+    el.innerHTML = '<a class="card" href="https://dangolbang.kr/room.html?r=' + encodeURIComponent(b.room) + '" target="_blank" rel="noopener" style="display:flex;flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink)">' +
+      '<span style="font-size:30px;flex:none">👥</span><span style="flex:1;min-width:0"><b style="display:block;font-size:16px">' + T('이 가게 단골방도 있어요', 'This shop also has a regulars’ room') + '</b>' +
+      '<span style="font-size:13.5px;color:var(--sub)">' + T('단골끼리 이야기하고 사장님 특가를 보는 곳 · 「' + esc(b.name) + '」', 'Chat with other regulars · ' + esc(b.name)) + '</span></span><span style="font-size:22px;color:var(--sub)">›</span></a>';
+  } catch (e) {}
 }
 async function loadSpec(code){
   var box = $('spec'); if (!box) return;
