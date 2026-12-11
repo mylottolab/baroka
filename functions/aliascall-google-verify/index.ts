@@ -159,6 +159,7 @@ const SKUS: Record<string, Sku> = {
   dangolbang_voice_300: { kind: 'dangolbang', months: 0, nominal: 0, price: 3300 },        // 보충권(사장님만): 음성 +300분
   dangolbang_video_100: { kind: 'dangolbang', months: 0, nominal: 0, price: 3300 },        // 보충권: 영상 +100분
   dangolbang_store_1g: { kind: 'dangolbang', months: 0, nominal: 0, price: 1100 },         // 보충권: 사진 보관 +1GB
+  dangolbang_payphone: { kind: 'dangolbang', months: 0, nominal: 0, price: 5500 },        // ☎ 공중전화기 설치(한 번 설치하면 그 방에 끝까지) · 애플 dangolbang_payphone_nr
   baroka_g20:    { kind: 'baroka', baroka: 'g20',    months: 0, nominal: 0, price: 1100 },
   baroka_g60:    { kind: 'baroka', baroka: 'g60',    months: 0, nominal: 0, price: 2200 },    // 명의 이전 수수료(받는 분)
 };
