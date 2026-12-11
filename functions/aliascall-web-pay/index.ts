@@ -107,6 +107,8 @@ const SKUS: Record<string, Sku> = {
   dantok_room_10g: { kind: 'dantok', months: 12, nominal: 12, price: 7900 },
   dantok_gal_5g:   { kind: 'dantok', months: 12, nominal: 12, price: 4900 },
   dantok_gal_15g:  { kind: 'dantok', months: 12, nominal: 12, price: 9900 },
+  dantok_voice_300: { kind: 'dantok', months: 0, nominal: 0, price: 3300 },   // 📞 2026-12-11 보충권: 음성 +300분
+  dantok_video_100: { kind: 'dantok', months: 0, nominal: 0, price: 3300 },   // 📞 보충권: 영상 +100분
   baroka_g20:    { kind: 'baroka', baroka: 'g20',    months: 0, nominal: 0, price: 1100 },
   baroka_g60:    { kind: 'baroka', baroka: 'g60',    months: 0, nominal: 0, price: 2200 },
 };
@@ -279,7 +281,7 @@ const NAME: Record<string, string> = {
   ac_pro_enterprise_1m: '프로 엔터프라이즈 1개월', ac_pro_enterprise_6m: '프로 엔터프라이즈 6개월', ac_pro_enterprise_12m: '프로 엔터프라이즈 12개월',
   ac_listing_1m: '공개 업체 목록 게재 1개월', ac_listing_6m: '공개 업체 목록 게재 6개월', ac_listing_12m: '공개 업체 목록 게재 12개월',
   ac_usage_1gb_3m: '추가 사용량 1GB', garim_dangol_1y: '단골창구 개설료 1년', dangol_1y: '단골창구 개설료 1년', garim_dangol_plus_1y: '단골창구 실용형 1년', garim_dangol_premium_1y: '단골창구 프리미엄형 1년', garim_dangol_voice_300: '단골창구 음성 통화 +300분', garim_dangol_video_100: '단골창구 영상 통화 +100분', garim_dangol_store_1g: '단골창구 보관 +1GB', dangol_voice_300: '단골창구 음성 통화 +300분', dangol_video_100: '단골창구 영상 통화 +100분', dangol_store_1g: '단골창구 보관 +1GB', dangol_plus_1y: '단골창구 실용형 1년', dangol_premium_1y: '단골창구 프리미엄형 1년',
-  dantok_room_1y: '단톡방 이용 1년', dantok_room_10g: '단톡방 저장 10GB 1년', dantok_gal_5g: '단톡방 갤러리 5GB 1년', dantok_gal_15g: '단톡방 갤러리 15GB 1년',
+  dantok_room_1y: '단톡방 이용 1년', dantok_room_10g: '단톡방 저장 10GB 1년', dantok_gal_5g: '단톡방 갤러리 5GB 1년', dantok_gal_15g: '단톡방 갤러리 15GB 1년', dantok_voice_300: '단톡방 음성 통화 300분', dantok_video_100: '단톡방 영상 통화 100분',
   ac_num_4_basic: '회선번호 4자리', ac_num_4_good: '좋은 회선번호 4자리', ac_num_5_basic: '회선번호 5자리', ac_num_5_good: '좋은 회선번호 5자리',
   ac_num_6_basic: '회선번호 6자리', ac_num_6_good: '좋은 회선번호 6자리', ac_num_7_basic: '회선번호 7자리', ac_num_7_good: '좋은 회선번호 7자리',
   ac_num_8_good: '좋은 회선번호 8자리', ac_num_keep: '회선번호 1년 더 잡아 두기', ac_num_transfer: '회선번호 명의 이전',

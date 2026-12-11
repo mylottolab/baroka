@@ -151,6 +151,8 @@ const SKUS: Record<string, Sku> = {
   dantok_room_10g: { kind: 'dantok', months: 12, nominal: 12, price: 7900 },
   dantok_gal_5g:   { kind: 'dantok', months: 12, nominal: 12, price: 4900 },
   dantok_gal_15g:  { kind: 'dantok', months: 12, nominal: 12, price: 9900 },
+  dantok_voice_300: { kind: 'dantok', months: 0, nominal: 0, price: 3300 },   // 📞 2026-12-11 보충권: 방 음성 통화 +300분 (야자 yaja_ · BOSS boss_ · 애플 _nr)
+  dantok_video_100: { kind: 'dantok', months: 0, nominal: 0, price: 3300 },   // 📞 보충권: 방 영상 통화 +100분
   /* 🏠 2026-12-09 단골방 앱(com.weaveapp.dangolbang) — 방 이용권 1년(자동 결제 없음, 애플은 끝에 _nr).
      usageTargetId = 방 번호, usageKind 'dangolbang_owner' = 사장님으로 결제. 넣는 일은 dgb_pass_grant 가 합니다 */
   dangolbang_room_1y: { kind: 'dangolbang', months: 12, nominal: 12, price: 9900 },        // 기본형

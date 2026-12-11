@@ -1,3 +1,4 @@
+// 📞 2026-12-11 { call } · { dm } 추가 — 울리는 전화 · 쪽지 알림 (53_dantok_calls.sql)
 // =====================================================================
 // 💬 단톡방 — dantok-notify Edge Function (가림 서버 · 2026-11-17)
 //   방에 글을 보내면 보낸 사람 화면이 부릅니다 → 같은 방 사람들 휴대폰에 알림.
@@ -179,6 +180,42 @@ async function sendForMsg(admin: any, msg: number, user: string): Promise<{ sent
   return { sent, dropped: dead.length };
 }
 
+/* 📞 2026-12-11 울리는 전화 · ✉️ 쪽지: 받는 사람 한 명에게 */
+async function sendCallOrDm(admin: any, id: string | number, user: string, call: boolean): Promise<{ sent: number; dropped: number }> {
+  const tg = call ? await admin.rpc('dt_call_notify_targets', { p_call: id, p_caller: user })
+                  : await admin.rpc('dt_dm_notify_targets', { p_dm: id, p_user: user });
+  if (tg.error) { console.error('[dantok] 🔴 targets', JSON.stringify(tg.error)); throw new Error('targets'); }
+  const rows = (tg.data || []).map((r: any) => ({ token: r.push_token || r.token, title: r.title, body: r.body, room_id: r.room_id })).filter((r: any) => r.token);
+  if (!rows.length) return { sent: 0, dropped: 0 };
+  if (!GT || GT.exp < Date.now()) {
+    const raw = Deno.env.get('FCM_SERVICE_ACCOUNT') || Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
+    if (!raw) throw new Error('FCM_SERVICE_ACCOUNT 가 없습니다');
+    const sa = JSON.parse(raw);
+    GT = { sa, at: await getGoogleToken(sa), exp: Date.now() + 40 * 60000 };
+  }
+  let sent = 0; const dead: string[] = [];
+  for (const r of rows) {
+    const url = call ? 'room.html?r=' + r.room_id : 'dm.html';
+    const tag = (call ? 'dtc-' : 'dtdm-') + r.room_id;
+    const payload = call ? {
+      notification: { title: r.title, body: r.body },
+      data: { kind: 'dantok', what: 'call', room: String(r.room_id), url, title: r.title, body: r.body },
+      android: { priority: 'HIGH', ttl: '45s', notification: { channel_id: 'dantok_call', sound: 'default', tag } },
+      apns: { headers: { 'apns-priority': '10', 'apns-push-type': 'alert', 'apns-expiration': String(Math.floor(Date.now() / 1000) + 45) },
+              payload: { aps: { sound: 'default', 'interruption-level': 'time-sensitive' } } },
+    } : {
+      notification: { title: r.title, body: r.body },
+      data: { kind: 'dantok', what: 'dm', room: String(r.room_id), url, title: r.title, body: r.body },
+      android: { priority: 'HIGH', notification: { channel_id: 'dantok_msg', sound: 'default', tag } },
+      apns: { headers: { 'apns-priority': '10', 'apns-push-type': 'alert', 'apns-collapse-id': tag }, payload: { aps: { sound: 'default', 'thread-id': tag } } },
+    };
+    const o: any = await sendOne(GT!.sa.project_id, GT!.at, r.token, payload);
+    if (o.ok) sent++; else if (o.status === 404 || /UNREGISTERED|registration-token-not-registered/i.test(JSON.stringify(o.out))) dead.push(r.token);
+  }
+  if (dead.length) await admin.from('dt_push').delete().in('token', dead);
+  return { sent, dropped: dead.length };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
@@ -199,8 +236,16 @@ Deno.serve(async (req) => {
       return json({ ok: true, posted: (due.data || []).length, sent });
     }
     const body = await req.json().catch(() => ({}));
-    const msg = Number(body.msg);
     const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+    const isCall = typeof body.call === 'string' && /^[0-9a-f-]{36}$/.test(body.call);   // 📞 { call: '<통화 번호>' }
+    const isDm = !isCall && body.dm != null && Number.isInteger(Number(body.dm)) && Number(body.dm) > 0;   // ✉️ { dm: <쪽지 번호> }
+    if (isCall || isDm) {
+      if (!jwt) return json({ error: 'bad_request' }, 400);
+      const u0 = await admin.auth.getUser(jwt);
+      if (u0.error || !u0.data?.user) return json({ error: 'login' }, 401);
+      return json({ ok: true, ...(await sendCallOrDm(admin, isCall ? body.call : Number(body.dm), u0.data.user.id, isCall)) });
+    }
+    const msg = Number(body.msg);
     if (!Number.isInteger(msg) || msg <= 0 || !jwt) return json({ error: 'bad_request' }, 400);
     const u = await admin.auth.getUser(jwt);
     if (u.error || !u.data?.user) return json({ error: 'login' }, 401);
