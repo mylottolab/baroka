@@ -141,6 +141,34 @@ function payload(r: any): any {
   };
 }
 
+/* ── 🔴 2026-12-12 알림에서 바로 [답장] · [읽음] (단골방 새 글 · 쪽지) ─────────────────
+   받는 사람마다 1회용 열쇠(사람 · 방 또는 쪽지 번호 · 7일)를 서명해 싣습니다. 답장은 dantok-quick-reply 가 받습니다.
+   · 알림 답장되는 안드로이드 앱(dgb_push.platform 에 qr1) → data 만 → 앱이 위에 뜨는 알림 + [읽음] [답장]
+   · 아이폰 → category 'QR' · 옛 앱은 예전 그대로. 주문 · 전화 알림에는 붙이지 않습니다. */
+async function qrToken(user: string, id: string, dom: string): Promise<string> {
+  const body = b64url(new TextEncoder().encode(user + '|' + id + '|' + String(Math.floor(Date.now() / 1000) + 7 * 86400)));
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(SERVICE), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return body + '.' + b64url(new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(dom + '|' + body))));
+}
+async function pushInfo(admin: any, tokens: string[]): Promise<Record<string, any>> {
+  const m: Record<string, any> = {};
+  try { const r = await admin.from('dgb_push').select('user_id, token, platform').in('token', tokens); for (const x of r.data || []) m[x.token] = x; } catch (_e) {}
+  return m;
+}
+async function withQr(r: any, info: any, msg: number | string): Promise<any> {
+  const p = payload(r);
+  const ok = r.kind === 'dm' || r.kind === 'text' || r.kind === 'photo' || r.kind === 'deal';
+  if (!ok || !info || !info.user_id) return p;
+  const dm = r.kind === 'dm';
+  const qr = await qrToken(String(info.user_id), dm ? String(msg) : String(r.room_id), dm ? 'dgbdm1' : 'dgbqr1');
+  const qrUrl = SUPABASE_URL + '/functions/v1/dantok-quick-reply';
+  if (String(info.platform || '').indexOf('qr1') >= 0) {
+    return { data: { kind: 'message', link_id: (dm ? 'dgbd-' : 'dgb-') + r.room_id, url: p.data.url, title: r.title, body: r.body, qr, qr_url: qrUrl }, android: { priority: 'HIGH' } };
+  }
+  p.data.qr = qr; p.data.qr_url = qrUrl; p.apns.payload.aps.category = 'QR';
+  return p;
+}
+
 let GT: { at: string; sa: any; exp: number } | null = null;
 async function sendForMsg(admin: any, msg: number | string, user: string, dm = false, call = false): Promise<{ sent: number; dropped: number }> {
   const tg = call ? await admin.rpc('dgb_call_notify_targets', { p_call: msg, p_caller: user })
@@ -157,10 +185,11 @@ async function sendForMsg(admin: any, msg: number | string, user: string, dm = f
   }
   let sent = 0;
   const dead: string[] = [];
+  const INFO = call ? {} as Record<string, any> : await pushInfo(admin, rows.map((r: any) => r.token));   // 🔴 2026-12-12 답장 열쇠용
   // 300명 방도 있으니 20대씩 나눠 한꺼번에 보냅니다
   for (let i = 0; i < rows.length; i += 20) {
     const part = rows.slice(i, i + 20);
-    const outs = await Promise.all(part.map((r: any) => sendOne(GT!.sa.project_id, GT!.at, r.token, payload(r))));
+    const outs = await Promise.all(part.map(async (r: any) => sendOne(GT!.sa.project_id, GT!.at, r.token, call ? payload(r) : await withQr(r, INFO[r.token], msg))));
     outs.forEach((o: any, k: number) => {
       if (o.ok) sent++;
       else if (o.status === 404 || /UNREGISTERED|registration-token-not-registered/i.test(JSON.stringify(o.out))) dead.push(part[k].token);
@@ -182,6 +211,10 @@ Deno.serve(async (req) => {
     const msg = isCall ? 0 : Number(isDm ? body.dm : body.msg);
     const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     if ((!isCall && (!Number.isInteger(msg) || msg <= 0)) || !jwt) return json({ error: 'bad_request' }, 400);
+    /* 🔴 2026-12-12 알림에서 답장(dantok-quick-reply)이 서버끼리 부를 때: 열쇠 = 서버 비밀값, { msg | dm, as: 보낸 사람 } */
+    if (!isCall && jwt === SERVICE && typeof body.as === 'string' && /^[0-9a-f-]{36}$/.test(body.as)) {
+      return json({ ok: true, ...(await sendForMsg(admin, msg, body.as, isDm, false)) });
+    }
     const u = await admin.auth.getUser(jwt);
     if (u.error || !u.data?.user) return json({ error: 'login' }, 401);
     const r = await sendForMsg(admin, isCall ? body.call : msg, u.data.user.id, isDm, isCall);

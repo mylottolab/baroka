@@ -3,7 +3,11 @@
 //   알림에서 바로 [답장] · [읽음]. 휴대폰이 알림에 실려 온 1회용 열쇠(t)와 글을 보냅니다.
 //     POST /functions/v1/dantok-quick-reply   { t, action: 'reply' | 'read', text }
 //   ⚠ Verify JWT 를 **끕니다**(휴대폰이 로그인 토큰 없이 부름). 대신 열쇠 서명(서버 비밀값)을 확인합니다.
-//   답장은 dt_send_as()(25_dantok_quick_reply.sql)로 저장 → 방 화면에 'new' 방송 → 같은 방 사람들에게 알림.
+//   열쇠 종류(2026-12-12 넓힘 · 57_quick_reply_more.sql):
+//     dtqr1  단톡 · 야자 · BOSS 단체방 글   → dt_send_as / dt_read_as (이 함수가 직접 알림)
+//     dtdm1  단톡 · 야자 · BOSS 둘만 쪽지   → dt_dm_qr_as  → dantok-notify { dm, as }
+//     dgbqr1 단골방 새 글                  → dgb_send_as / dgb_read_as → dangolbang-notify { msg, as }
+//     dgbdm1 단골방 둘만 쪽지              → dgb_dm_qr_as → dangolbang-notify { dm, as }
 //   비밀값 새로 없음: FCM_SERVICE_ACCOUNT (이미 있음)
 // =====================================================================
 
@@ -160,11 +164,39 @@ Deno.serve(async (req) => {
     const [bd, sig] = t.split('.');
     if (!bd || !sig) return json({ error: 'bad_token' }, 403);
     const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(SERVICE), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    const want = b64url(new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('dtqr1|' + bd))));
-    if (!same(want, sig)) return json({ error: 'bad_token' }, 403);
+    let dom = '';
+    for (const d of ['dtqr1', 'dtdm1', 'dgbqr1', 'dgbdm1']) {
+      const want = b64url(new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(d + '|' + bd))));
+      if (same(want, sig)) { dom = d; break; }
+    }
+    if (!dom) return json({ error: 'bad_token' }, 403);
     const [user, room, exp] = b64urlDec(bd).split('|');
     if (!user || !room || !(Number(exp) > Date.now() / 1000)) return json({ error: 'expired' }, 410);
     const admin = createClient(SUPABASE_URL, SERVICE);
+
+    /* 🔴 2026-12-12 쪽지 · 단골방 — 저장은 SQL 이, 알림은 원래 알림 함수가(서버끼리 부름: { as: 사람 }) */
+    if (dom !== 'dtqr1') {
+      const isRead = action === 'read';
+      const text = String(b.text || '').trim();
+      if (!isRead && !text) return json({ error: 'empty' }, 400);
+      const id = room;   // dtdm1 · dgbdm1 = 쪽지 번호, dgbqr1 = 방 번호
+      const r = dom === 'dtdm1' ? await admin.rpc('dt_dm_qr_as', { p_user: user, p_dm: Number(id), p_reply: !isRead, p_body: isRead ? null : text })
+              : dom === 'dgbdm1' ? await admin.rpc('dgb_dm_qr_as', { p_user: user, p_dm: Number(id), p_reply: !isRead, p_body: isRead ? null : text })
+              : isRead ? await admin.rpc('dgb_read_as', { p_user: user, p_room: id })
+              : await admin.rpc('dgb_send_as', { p_user: user, p_room: id, p_body: text });
+      if (r.error || !r.data || !r.data.ok) { console.error('[qr] 🔴', dom, JSON.stringify(r.error || r.data)); return json({ error: (r.data && r.data.error) || 'save_failed' }, 400); }
+      if (!isRead && r.data.id) {
+        const fn = dom === 'dtdm1' ? 'dantok-notify' : 'dangolbang-notify';
+        const nb = dom === 'dgbqr1' ? { msg: r.data.id, as: user } : { dm: r.data.id, as: user };
+        try {
+          const nr = await fetch(SUPABASE_URL + '/functions/v1/' + fn, { method: 'POST',
+            headers: { Authorization: 'Bearer ' + SERVICE, apikey: SERVICE, 'Content-Type': 'application/json' }, body: JSON.stringify(nb) });
+          if (!nr.ok) console.error('[qr] 알림 실패(글은 저장됨)', fn, nr.status, (await nr.text()).slice(0, 200));
+        } catch (e) { console.error('[qr] 알림 실패(글은 저장됨)', String(e)); }
+      }
+      console.log('[qr] ✓', dom, isRead ? 'read' : 'reply');
+      return json({ ok: true, id: r.data.id || null });
+    }
 
     if (action === 'read') {
       await admin.rpc('dt_read_as', { p_user: user, p_room: room });

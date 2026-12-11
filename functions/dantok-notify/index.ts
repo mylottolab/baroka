@@ -119,10 +119,10 @@ async function sendOne(projectId: string, accessToken: string, token: string, pa
    · 아이폰 → category 'QR' (새 앱이면 [답장] 칸, 옛 앱은 무시) · 옛 안드로이드 → 예전 그대로
    답장은 dantok-quick-reply 가 받습니다. */
 function b64urlS(s: string) { return b64url(new TextEncoder().encode(s)); }
-async function qrToken(user: string, room: string): Promise<string> {
+async function qrToken(user: string, room: string, dom = 'dtqr1'): Promise<string> {   // 🔴 2026-12-12 dom: dtqr1(단체방) · dtdm1(쪽지 — room 자리에 쪽지 번호)
   const body = b64urlS(user + '|' + room + '|' + String(Math.floor(Date.now() / 1000) + 7 * 86400));
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(SERVICE), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return body + '.' + b64url(new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('dtqr1|' + body))));
+  return body + '.' + b64url(new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(dom + '|' + body))));
 }
 async function pushInfo(admin: any, tokens: string[]): Promise<Record<string, any>> {
   const m: Record<string, any> = {};
@@ -194,6 +194,7 @@ async function sendCallOrDm(admin: any, id: string | number, user: string, call:
     GT = { sa, at: await getGoogleToken(sa), exp: Date.now() + 40 * 60000 };
   }
   let sent = 0; const dead: string[] = [];
+  const INFO = call ? {} : await pushInfo(admin, rows.map((r: any) => r.token));   // 🔴 2026-12-12 쪽지에도 [답장] [읽음]
   for (const r of rows) {
     const url = call ? 'room.html?r=' + r.room_id : 'dm.html';
     const tag = (call ? 'dtc-' : 'dtdm-') + r.room_id;
@@ -209,6 +210,17 @@ async function sendCallOrDm(admin: any, id: string | number, user: string, call:
       android: { priority: 'HIGH', notification: { channel_id: 'dantok_msg', sound: 'default', tag } },
       apns: { headers: { 'apns-priority': '10', 'apns-push-type': 'alert', 'apns-collapse-id': tag }, payload: { aps: { sound: 'default', 'thread-id': tag } } },
     };
+    const info = (INFO as any)[r.token];
+    if (!call && info && info.user_id) {
+      const qr = await qrToken(String(info.user_id), String(id), 'dtdm1');
+      const qrUrl = SUPABASE_URL + '/functions/v1/dantok-quick-reply';
+      if (String(info.platform || '').indexOf('qr1') >= 0) {
+        Object.keys(payload).forEach((k) => delete (payload as any)[k]);
+        Object.assign(payload, { data: { kind: 'message', link_id: tag, url, title: r.title, body: r.body, qr, qr_url: qrUrl }, android: { priority: 'HIGH' } });
+      } else {
+        (payload as any).data.qr = qr; (payload as any).data.qr_url = qrUrl; (payload as any).apns.payload.aps.category = 'QR';
+      }
+    }
     const o: any = await sendOne(GT!.sa.project_id, GT!.at, r.token, payload);
     if (o.ok) sent++; else if (o.status === 404 || /UNREGISTERED|registration-token-not-registered/i.test(JSON.stringify(o.out))) dead.push(r.token);
   }
@@ -239,8 +251,11 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     const isCall = typeof body.call === 'string' && /^[0-9a-f-]{36}$/.test(body.call);   // 📞 { call: '<통화 번호>' }
     const isDm = !isCall && body.dm != null && Number.isInteger(Number(body.dm)) && Number(body.dm) > 0;   // ✉️ { dm: <쪽지 번호> }
+    /* 🔴 2026-12-12 알림에서 답장(dantok-quick-reply)이 서버끼리 부를 때: 열쇠 = 서버 비밀값, { dm, as: 보낸 사람 } */
+    const inner = !!jwt && jwt === SERVICE && typeof body.as === 'string' && /^[0-9a-f-]{36}$/.test(body.as);
     if (isCall || isDm) {
       if (!jwt) return json({ error: 'bad_request' }, 400);
+      if (inner && isDm) return json({ ok: true, ...(await sendCallOrDm(admin, Number(body.dm), body.as, false)) });
       const u0 = await admin.auth.getUser(jwt);
       if (u0.error || !u0.data?.user) return json({ error: 'login' }, 401);
       return json({ ok: true, ...(await sendCallOrDm(admin, isCall ? body.call : Number(body.dm), u0.data.user.id, isCall)) });
