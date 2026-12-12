@@ -33,6 +33,22 @@ const supabase = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
 );
 
+// ── 🔴 2026-12-12 참가자 번호 가리기 ─────────────────────────────────────
+//   로그인 없는 참가자는 폰에 저장된 번호(memberAnonId) 하나로 「나」를 증명합니다.
+//   예전엔 그 번호를 방 사람 모두에게 그대로 내려줘서, 아는 사람이 남인 척 글을 쓸 수 있었습니다.
+//   이제 바깥(화면 · 방송)으로 내보낼 때는 「가린 번호」(m-…)로 바꿉니다. 서버 비밀값으로 만든 것이라 거꾸로 못 풉니다.
+//   · 폰은 자기 원래 번호로 계속 요청합니다(다시 가입할 필요 없음). 개설자 번호(owner-…)는 로그인으로 확인하므로 그대로.
+//   ⚠ aliascall_hotline_messages · aliascall_hotline_message · aliascall-hotline-mark-read 세 곳이 같은 방식이어야 합니다.
+const PUB_SECRET = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+let _pubKey: CryptoKey | null = null;
+async function pubId(hotlineId: string, raw: string | null | undefined): Promise<string | null> {
+  if (!raw) return raw ?? null;
+  if (raw.startsWith('owner-') || raw.startsWith('m-')) return raw;
+  if (!_pubKey) _pubKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(PUB_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const s = new Uint8Array(await crypto.subtle.sign('HMAC', _pubKey, new TextEncoder().encode('hlpub1|' + hotlineId + '|' + raw)));
+  return 'm-' + Array.from(s.slice(0, 12)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
@@ -161,6 +177,17 @@ Deno.serve(async (req) => {
       pendingRequests = reqs || [];
     }
 
+    // 🔴 2026-12-12 바깥으로 나가는 참가자 번호를 모두 가립니다(대기자 목록은 개설자 전용이라 원래 번호 — 승인 단추가 씀)
+    const hid = hotline.id as string;
+    const pubMembers = await Promise.all((members || []).map(async (m: any) => ({ ...m, member_anon_id: await pubId(hid, m.member_anon_id) })));
+    const pubMessages = await Promise.all((messages || []).map(async (m: any) => ({ ...m, sender_anon_id: await pubId(hid, m.sender_anon_id) })));
+    const pubGoals = await Promise.all((goals || []).map(async (g: any) => {
+      const o: any = { ...g };
+      for (const k of Object.keys(o)) if (/anon_id$/.test(k) && typeof o[k] === 'string') o[k] = await pubId(hid, o[k]);
+      return o;
+    }));
+    const pubMe = await pubId(hid, mySenderAnonId);
+
     return new Response(JSON.stringify({
       ok: true,
       hotlineId: hotline.id,
@@ -178,18 +205,18 @@ Deno.serve(async (req) => {
       origin: hotline.origin || 'direct',
       status: hotline.status,
       maxParticipants: hotline.max_participants,
-      mySenderAnonId,
+      mySenderAnonId: pubMe,   // 🔴 2026-12-12 가린 번호(내 글 구분용). 요청할 땐 폰이 원래 번호를 그대로 씀
       isOwner, // 2026-08-25 신설(v50): 개설자 전용 메뉴 표시 판단
       away: {  // 2026-08-25 신설(v50): 자리비움 상태
         status: hotline.away_status || 'available',
         // ⚠ 문구는 개설자에게만 내려줌. 참가자는 자동응답으로 이미 받으므로 불필요.
         message: isOwner ? (hotline.away_message || '') : undefined,
       },
-      members: members || [],
+      members: pubMembers,
       // 2026-08-28 신설(v68): 개설자에게만. 참가자에겐 빈 배열.
       pendingRequests,
-      messages: messages || [],
-      goals: goals || [],
+      messages: pubMessages,
+      goals: pubGoals,
       myFavoriteMessageIds: (myFavorites || []).map((f) => f.message_id),
       music: { // 2026-08-22 신설: "같이 듣기" 현재 재생 상태 — 새로 입장한 사람도 이어서 볼 수 있게
         youtubeId: hotline.music_youtube_id,
