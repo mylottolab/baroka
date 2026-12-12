@@ -179,7 +179,14 @@ Deno.serve(async (req) => {
 
     // 🔴 2026-12-12 바깥으로 나가는 참가자 번호를 모두 가립니다(대기자 목록은 개설자 전용이라 원래 번호 — 승인 단추가 씀)
     const hid = hotline.id as string;
-    const pubMembers = await Promise.all((members || []).map(async (m: any) => ({ ...m, member_anon_id: await pubId(hid, m.member_anon_id) })));
+    // 🔴 2026-12-12 회선방 얼굴(그림 · 사진) — aliascall-hotline-face 가 정한 것. 표가 아직 없으면(SQL 59 전) 그냥 없음
+    const FACE: Record<string, string> = {};
+    try {
+      const { data: fr } = await supabase.from('hotline_member_faces').select('member_anon_id, face').eq('hotline_id', hid);
+      for (const r of fr || []) FACE[r.member_anon_id] = r.face;
+    } catch (_e) {}
+    const pubMembers = await Promise.all((members || []).map(async (m: any) => ({ ...m, member_anon_id: await pubId(hid, m.member_anon_id), face: FACE[m.member_anon_id] || null })));
+    const ownerFace = FACE['owner-' + hotline.owner_user_id] || null;
     const pubMessages = await Promise.all((messages || []).map(async (m: any) => ({ ...m, sender_anon_id: await pubId(hid, m.sender_anon_id) })));
     const pubGoals = await Promise.all((goals || []).map(async (g: any) => {
       const o: any = { ...g };
@@ -213,6 +220,8 @@ Deno.serve(async (req) => {
         message: isOwner ? (hotline.away_message || '') : undefined,
       },
       members: pubMembers,
+      ownerAnonId: 'owner-' + hotline.owner_user_id,   // 🔴 2026-12-12 개설자 얼굴 붙일 때(개설자 번호는 로그인으로 확인하므로 가릴 필요 없음)
+      ownerFace,
       // 2026-08-28 신설(v68): 개설자에게만. 참가자에겐 빈 배열.
       pendingRequests,
       messages: pubMessages,
