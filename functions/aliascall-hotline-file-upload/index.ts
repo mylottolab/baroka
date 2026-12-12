@@ -35,14 +35,35 @@ const ALLOWED_TYPES: Record<string, string[]> = {
   voice: ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav'],
 };
 
+// 🔴 2026-12-12 이 방 사람만 올릴 수 있게 — 예전엔 방 번호만 알면 누구나 파일을 올려 방 용량을 쓸 수 있었습니다.
+//   개설자: 로그인(Authorization) · 참가자: memberAnonId(폰에 저장된 원래 번호) + 승인된 참가자
+async function isRoomPerson(req: Request, hotlineId: string, memberAnonId: unknown): Promise<boolean> {
+  const auth = req.headers.get('authorization');
+  if (auth) {
+    const { data } = await supabase.auth.getUser(auth.replace('Bearer ', ''));
+    if (data?.user) {
+      const { data: h } = await supabase.from('hotlines').select('owner_user_id').eq('id', hotlineId).maybeSingle();
+      if (h && h.owner_user_id === data.user.id) return true;
+    }
+  }
+  if (typeof memberAnonId === 'string' && memberAnonId) {
+    const { data: m } = await supabase.from('hotline_members').select('status').eq('hotline_id', hotlineId).eq('member_anon_id', memberAnonId).maybeSingle();
+    if (m && m.status === 'approved') return true;
+  }
+  return false;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return new Response(JSON.stringify({ error: 'method not allowed' }), { status: 405, headers: CORS });
 
   try {
-    const { hotlineId, base64Data, contentType, fileName, fileType } = await req.json();
+    const { hotlineId, base64Data, contentType, fileName, fileType, memberAnonId } = await req.json();
     if (!hotlineId || !base64Data || !contentType || !fileType) {
       return new Response(JSON.stringify({ error: 'hotlineId, base64Data, contentType, fileType가 필요합니다.' }), { status: 400, headers: CORS });
+    }
+    if (!(await isRoomPerson(req, hotlineId, memberAnonId))) {
+      return new Response(JSON.stringify({ error: '이 대화방 참가자만 파일을 보낼 수 있습니다.' }), { status: 403, headers: CORS });
     }
     if (!LIMITS[fileType]) return new Response(JSON.stringify({ error: '지원하지 않는 파일 종류입니다.' }), { status: 400, headers: CORS });
     if (!ALLOWED_TYPES[fileType].includes(contentType)) {
