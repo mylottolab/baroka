@@ -228,6 +228,36 @@ async function sendCallOrDm(admin: any, id: string | number, user: string, call:
   return { sent, dropped: dead.length };
 }
 
+/* 🪙 2026-12-22 공중전화 요금 고지서 알림 (dt_coin_bill_targets 가 1일 10시 뒤에만 · 한 번만 돌려줌) */
+async function sendCoinBills(admin: any): Promise<number> {
+  const tg = await admin.rpc('dt_coin_bill_targets');
+  if (tg.error) { console.error('[dantok] 🔴 bill targets', JSON.stringify(tg.error)); return 0; }
+  const rows = (tg.data || []).filter((r: any) => r.token);
+  if (!rows.length) return 0;
+  if (!GT || GT.exp < Date.now()) {
+    const raw = Deno.env.get('FCM_SERVICE_ACCOUNT') || Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
+    if (!raw) throw new Error('FCM_SERVICE_ACCOUNT 가 없습니다');
+    const sa = JSON.parse(raw);
+    GT = { sa, at: await getGoogleToken(sa), exp: Date.now() + 40 * 60000 };
+  }
+  let sent = 0; const dead: string[] = [];
+  for (let i = 0; i < rows.length; i += 20) {
+    const part = rows.slice(i, i + 20);
+    const outs = await Promise.all(part.map((r: any) => sendOne(GT!.sa.project_id, GT!.at, r.token, {
+      notification: { title: r.title, body: r.body },
+      data: { kind: 'dantok', what: 'coinbill', url: 'coin_bill.html', title: r.title, body: r.body },
+      android: { priority: 'NORMAL', notification: { channel_id: 'dantok_msg', sound: 'default', tag: 'dtbill' } },
+      apns: { headers: { 'apns-priority': '5', 'apns-push-type': 'alert', 'apns-collapse-id': 'dtbill' }, payload: { aps: { sound: 'default' } } },
+    })));
+    outs.forEach((o: any, k: number) => {
+      if (o.ok) sent++;
+      else if (o.status === 404 || /UNREGISTERED|registration-token-not-registered/i.test(JSON.stringify(o.out))) dead.push(part[k].token);
+    });
+  }
+  if (dead.length) await admin.from('dt_push').delete().in('token', dead);
+  return sent;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
@@ -245,7 +275,11 @@ Deno.serve(async (req) => {
       for (const d of (due.data || []) as { msg: number; user: string }[]) {
         try { sent += (await sendForMsg(admin, d.msg, d.user)).sent; } catch (e) { console.error('[dantok] 🔴 sched push', d.msg, e); }
       }
-      return json({ ok: true, posted: (due.data || []).length, sent });
+      /* 🪙 2026-12-22 매달 1일 10시 뒤: 지난달 「공중전화 요금 고지서」 (재미용 가상 동전 · 한 사람 한 달 한 번) */
+      let bills = 0;
+      try { bills = await sendCoinBills(admin); } catch (e) { console.error('[dantok] 🔴 coin bill', e); }
+      try { await admin.rpc('dt_coin_king_post'); } catch (e) { console.error('[dantok] 🔴 coin king', e); }   // 🏆 이달의 수다왕 (방에 발표)
+      return json({ ok: true, posted: (due.data || []).length, sent, bills });
     }
     const body = await req.json().catch(() => ({}));
     const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
