@@ -55,6 +55,14 @@ const PRESET: Record<string, { who: string; who_en: string; greet: string; tell:
            ask: '지금 있는 장소(주소나 근처 건물)와 아이 상태, 잠시 데리고 있어 줄 수 있는지', finish: '보호자가 곧 연락하거나 갈 것이라고 말하기' },
   event: { who: '안내 담당', who_en: 'the organizer', greet: '행사 안내 비서입니다.', tell: '주인이 정해 둔 행사 안내',
            ask: '궁금한 점', finish: '담당자에게 전하겠다고 말하기' },
+  parking:{ who: '차주', who_en: 'the car owner', greet: '주차 문제로 연락 주셨나요? 차주에게 바로 알리겠습니다.', tell: '차주에게 지금 알리고 있다는 것',
+           ask: '차를 빼야 하는지, 있는 위치와 얼마나 급한지', finish: '차주에게 바로 전하고 곧 연결해 드리겠다고 말하기' },
+  missing:{ who: '보호자', who_en: 'the family', greet: '알려 주셔서 정말 고맙습니다.', tell: '보호자가 애타게 찾고 있다는 것, 위험해 보이면 112 · 119에 먼저 알려 달라는 것',
+           ask: '언제 어디서 봤는지, 지금 함께 있는지, 상태는 어떤지', finish: '보호자에게 즉시 알리겠다고 말하기' },
+  away:  { who: '주인', who_en: 'the owner', greet: '지금 자리에 없어요. 용건을 남겨 주시면 바로 전하겠습니다.', tell: '주인이 지금 자리에 없다는 것',
+           ask: '이름과 용건', finish: '주인에게 바로 전하겠다고 말하기' },
+  left:  { who: '주인', who_en: 'the owner', greet: '이 물건은 주인이 잠시 두고 간 것입니다.', tell: '주인이 곧 가지러 온다는 것',
+           ask: '물건을 옮겨야 하는지, 어떤 문제가 있는지', finish: '주인에게 바로 알리겠다고 말하기' },
   custom:{ who: '주인', who_en: 'the owner', greet: '', tell: '주인이 지금 바로 받기 어렵다는 것', ask: '이름과 용건', finish: '주인에게 전하겠다고 말하기' },
 };
 const CAT2PRESET: Record<string, string> = { vehicle: 'car', pet: 'pet', lost_item: 'lost', vulnerable_person: 'custom', callback_contact: 'custom', temp_contact: 'custom', misc_incident: 'custom' };
