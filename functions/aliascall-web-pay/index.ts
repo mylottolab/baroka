@@ -1,4 +1,6 @@
-// 🎁 단톡방 선물을 더한 판 (2026-12-24) — 이 줄부터 파일 끝까지 통째로 붙여 넣으세요
+// 🎁 가림콜 · 바로카 · 단골창구 선물을 더한 판 (2026-12-24 · 2차) — 이 줄부터 파일 끝까지 통째로 붙여 넣으세요
+//   단톡방 외 선물은 받을 때도 이 함수가 맡습니다: action 'gift_redeem'(받는 분) · 'gift_install'(산 분 · 운영자가 대신)
+//   — 산 것과 똑같은 적용(fulfill)을 받는 분 계정으로 돌립니다 (SQL 70: gift_claim → gift_finish / gift_unclaim)
 //   opts.gift = true 로 사면 산 사람에게 붙이지 않고 선물 번호를 만듭니다(dt_gift_issue · SQL 69).
 //   받는 분은 dantok.kr/gift.html 에서 번호로 받습니다(dt_gift_redeem — 이 함수는 거치지 않음).
 // =====================================================================
@@ -302,7 +304,10 @@ type Opts = { sku?: string; secure?: boolean; purpose?: string; extendHotlineId?
               gift?: boolean; sender?: string; message?: string };   // 🎁 2026-12-24 선물
 
 /* 🎁 2026-12-24 선물로 살 수 있는 상품 — 받는 분이 붙일 곳을 고르므로 결제 전 확인(precheck)을 하지 않습니다 */
-const GIFTABLE = new Set(['dantok_room_1y', 'dantok_room_10g', 'dantok_voice_300', 'dantok_video_100', 'dantok_gal_5g', 'dantok_gal_15g']);
+const GIFTABLE = new Set(['dantok_room_1y', 'dantok_room_10g', 'dantok_voice_300', 'dantok_video_100', 'dantok_gal_5g', 'dantok_gal_15g',
+  'ac_plan_emergency_12m', 'ac_plan_basic_3m', 'ac_plan_basic_6m', 'ac_plan_basic_12m', 'ac_plan_premium_3m', 'ac_plan_premium_6m', 'ac_plan_premium_12m',
+  'baroka_reg', 'baroka_g20', 'baroka_g60', 'dangol_1y', 'dangol_plus_1y', 'dangol_premium_1y']);   // 🎁 2차 — SQL 70 의 _gift_skus 와 같게
+const isDantok = (sku: string) => String(sku || '').startsWith('dantok_');
 
 async function precheck(userId: string, sku: Sku, o: Opts): Promise<string | null> {
   const now = new Date().toISOString();
@@ -452,7 +457,7 @@ async function summary(pay: any) {
   const sku = SKUS[pay.google_product_id];
   if (pay.order_opts?.gift) {   // 🎁 선물은 번호를 다시 알려 줍니다
     const { data: g } = await supabase.from('dt_gifts').select('code').eq('payment_id', pay.id).maybeSingle();
-    return { ok: true, already: true, kind: 'dantok', gift: true, code: g?.code ?? null, sku: pay.google_product_id };
+    return { ok: true, already: true, kind: isDantok(pay.google_product_id) ? 'dantok' : 'garim', gift: true, code: g?.code ?? null, sku: pay.google_product_id };
   }
   let inv = null;
   if (pay.hotline_id) { const { data } = await supabase.from('hotlines').select('invite_token').eq('id', pay.hotline_id).maybeSingle(); inv = data?.invite_token ?? null; }
@@ -482,8 +487,8 @@ function back(params: Record<string, unknown>) {
   /* 🔴 2026-11-01 — 회선번호 결제는 번호 화면으로 돌아갑니다 */
   const page = (params.kind === 'number' || String(params.sku || '').startsWith('ac_num_')) ? '/aliascall_numbers.html?' : '/aliascall_plans.html?';
   /* 🏪 2026-11-15 — 단골창구 개설료는 사장님 화면으로 돌아갑니다 */
-  if (params.gift) {   // 🎁 2026-12-24 선물은 선물 번호 화면으로 (번호 · 보내기)
-    return new Response(null, { status: 302, headers: { Location: 'https://dantok.kr/gift.html?made=' + encodeURIComponent(String(params.code || '')) + '&webpaid=1' } });
+  if (params.gift) {   // 🎁 2026-12-24 선물은 선물 번호 화면으로 (번호 · 보내기) — 단톡방은 dantok.kr, 나머지는 aliascall.com
+    return new Response(null, { status: 302, headers: { Location: (isDantok(String(params.sku || '')) ? 'https://dantok.kr' : SITE) + '/gift.html?made=' + encodeURIComponent(String(params.code || '')) + '&webpaid=1' } });
   }
   if (String(params.sku || '').startsWith('dantok_')) {   // 💬 단톡방은 dantok.kr 결제 마무리 화면으로
     return new Response(null, { status: 302, headers: { Location: 'https://dantok.kr/paid.html?' + q.toString() } });
@@ -504,6 +509,39 @@ function back(params: Record<string, unknown>) {
     return new Response(null, { status: 302, headers: { Location: BAROKA_SITE + (g ? '/gallery.html?mine=1&' : '/my.html?') + q.toString() } });
   }
   return new Response(null, { status: 302, headers: { Location: SITE + page + q.toString() } });
+}
+
+/* ── 🎁 2026-12-24 선물 받기 · 대신 붙이기 (단톡방 외) ─────────────────────── */
+async function isAdmin(req: Request): Promise<boolean> {
+  try {
+    const anon = Deno.env.get('SUPABASE_ANON_KEY') || '';
+    const c = createClient(Deno.env.get('SUPABASE_URL')!, anon, { global: { headers: { Authorization: req.headers.get('Authorization') || '' } } });
+    const { data } = await c.rpc('is_global_admin');
+    return data === true;
+  } catch (_e) { return false; }
+}
+async function redeemGift(code: string, user: string, opts: any, by: 'self' | 'buyer' | 'staff') {
+  const { data: c, error: ce } = await supabase.rpc('gift_claim', { p_code: code, p_user: user });
+  if (ce) return { ok: false, error: ce.message };
+  if (!c || !c.ok) return c || { ok: false, error: 'no_gift' };
+  try {
+    const sku = SKUS[c.sku];
+    if (!sku) throw new Error('모르는 상품입니다: ' + c.sku);
+    const { data: pay } = await supabase.from('payments').select('*').eq('id', c.payment_id).maybeSingle();
+    if (!pay) throw new Error('주문 정보를 찾을 수 없습니다');
+    const o: Opts = { lineName: opts?.lineName ? String(opts.lineName).slice(0, 30) : undefined };
+    if (sku.kind === 'dangol') {   // 단골창구: 받는 분이 고른 「내 창구」에
+      o.usageKind = 'dangol'; o.usageTargetId = opts?.usageTargetId ? String(opts.usageTargetId) : undefined;
+      const why = await precheck(user, sku, { ...o, sku: c.sku });
+      if (why) throw new Error(why);
+    }
+    const out: any = await fulfill({ ...pay, user_id: user, hotline_id: null, order_opts: o });
+    await supabase.rpc('gift_finish', { p_code: code, p_user: user, p_result: out, p_by: by });
+    return { ...out, ok: true, gift: true, sku: c.sku, by };
+  } catch (e) {
+    await supabase.rpc('gift_unclaim', { p_code: code });
+    return { ok: false, error: String((e as Error).message ?? e) };
+  }
 }
 
 Deno.serve(async (req) => {
@@ -568,6 +606,23 @@ Deno.serve(async (req) => {
     /* ── ① · ③ 준비 (로그인 필요) ── */
     const userId = await userOf(req);
     if (!userId) return bad('로그인이 필요합니다', 401);
+
+    /* ── 🎁 선물 받기 (받는 분) · 대신 붙이기 (산 분 · 운영자) — 단톡방 외 상품 ── */
+    if (action === 'gift_redeem' || action === 'gift_install') {
+      const code = String(body.code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+      let target = userId, by: 'self' | 'buyer' | 'staff' = 'self';
+      if (action === 'gift_install') {
+        const { data: g } = await supabase.from('dt_gifts').select('buyer').eq('code', code).maybeSingle();
+        if (!g) return reply({ ok: false, error: 'no_gift' });
+        if (g.buyer === userId) by = 'buyer';
+        else if (await isAdmin(req)) by = 'staff';
+        else return reply({ ok: false, error: 'not_mine' });
+        const { data: u } = await supabase.rpc('gift_user_by_login', { p_login: String(body.login || '') });
+        if (!u) return reply({ ok: false, error: 'no_user' });
+        target = String(u);
+      }
+      return reply(await redeemGift(code, target, body.opts || {}, by));
+    }
     const skuId = String(body.sku || '');
     const sku = SKUS[skuId];
     if (!sku) return bad('모르는 상품입니다: ' + skuId);
@@ -595,7 +650,7 @@ Deno.serve(async (req) => {
         chkfake: await sha512b64(String(amount) + oid + ts + HASH_KEY),
         goodname: (o.gift ? '선물 ' : '') + (sku.kind === 'baroka' || sku.kind === 'dantok' ? '' : 'Aliascall ') + (NAME[skuId] || skuId) + (qty > 1 ? ' × ' + qty : ''),
         buyername: String(body.buyername || '회원'), buyertel: String(body.buyertel || ''), buyeremail: String(body.buyeremail || ''),
-        nextUrl: FN_URL, notiUrl: FN_URL, closeUrl: o.gift ? 'https://dantok.kr/gift.html?webpaid=0' : skuId.startsWith('dantok_') ? 'https://dantok.kr/paid.html?webpaid=0&sku=' + skuId : skuId.startsWith('dangol_') ? 'https://dangol.org/dangol_owner.html' : skuId.startsWith('garim_dangol') ? SITE + '/dangol_owner.html' : skuId.startsWith('garim_car') ? SITE + '/aliascall_my_account.html' : sku.kind === 'baroka' ? BAROKA_SITE + (/^g/.test(sku.baroka || '') ? '/gallery.html?mine=1' : '/my.html') : SITE + (sku.kind === 'number' ? '/aliascall_numbers.html' : '/aliascall_plans.html'),
+        nextUrl: FN_URL, notiUrl: FN_URL, closeUrl: o.gift ? (isDantok(skuId) ? 'https://dantok.kr' : SITE) + '/gift.html?webpaid=0' : skuId.startsWith('dantok_') ? 'https://dantok.kr/paid.html?webpaid=0&sku=' + skuId : skuId.startsWith('dangol_') ? 'https://dangol.org/dangol_owner.html' : skuId.startsWith('garim_dangol') ? SITE + '/dangol_owner.html' : skuId.startsWith('garim_car') ? SITE + '/aliascall_my_account.html' : sku.kind === 'baroka' ? BAROKA_SITE + (/^g/.test(sku.baroka || '') ? '/gallery.html?mine=1' : '/my.html') : SITE + (sku.kind === 'number' ? '/aliascall_numbers.html' : '/aliascall_plans.html'),
       });
     }
 
