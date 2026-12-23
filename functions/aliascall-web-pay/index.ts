@@ -488,7 +488,7 @@ function back(params: Record<string, unknown>) {
   const page = (params.kind === 'number' || String(params.sku || '').startsWith('ac_num_')) ? '/aliascall_numbers.html?' : '/aliascall_plans.html?';
   /* 🏪 2026-11-15 — 단골창구 개설료는 사장님 화면으로 돌아갑니다 */
   if (params.gift) {   // 🎁 2026-12-24 선물은 선물 번호 화면으로 (번호 · 보내기) — 단톡방은 dantok.kr, 나머지는 aliascall.com
-    return new Response(null, { status: 302, headers: { Location: (isDantok(String(params.sku || '')) ? 'https://dantok.kr' : SITE) + '/gift.html?made=' + encodeURIComponent(String(params.code || '')) + '&webpaid=1' } });
+    return new Response(null, { status: 302, headers: { Location: (isDantok(String(params.sku || '')) ? 'https://dantok.kr/gift.html' : SITE + '/aliascall_gift.html') + '?made=' + encodeURIComponent(String(params.code || '')) + '&webpaid=1' } });
   }
   if (String(params.sku || '').startsWith('dantok_')) {   // 💬 단톡방은 dantok.kr 결제 마무리 화면으로
     return new Response(null, { status: 302, headers: { Location: 'https://dantok.kr/paid.html?' + q.toString() } });
@@ -532,6 +532,12 @@ async function redeemGift(code: string, user: string, opts: any, by: 'self' | 'b
     const o: Opts = { lineName: opts?.lineName ? String(opts.lineName).slice(0, 30) : undefined };
     if (sku.kind === 'dangol') {   // 단골창구: 받는 분이 고른 「내 창구」에
       o.usageKind = 'dangol'; o.usageTargetId = opts?.usageTargetId ? String(opts.usageTargetId) : undefined;
+      if (!o.usageTargetId) {   // 고르지 않았으면(대신 붙이기) 창구가 하나일 때만 그 창구에
+        const { data: ds } = await supabase.from('dg_desks').select('id').eq('owner_user_id', user).neq('status', 'closed').order('created_at').limit(2);
+        if (!ds || !ds.length) throw new Error('받는 분의 단골창구가 아직 없어요. 먼저 dangol.org 에서 창구를 열어야 해요(처음 7일 무료).');
+        if (ds.length > 1) throw new Error('받는 분의 단골창구가 여러 개예요. 받는 분 화면에서 창구를 골라 받아야 해요.');
+        o.usageTargetId = String(ds[0].id);
+      }
       const why = await precheck(user, sku, { ...o, sku: c.sku });
       if (why) throw new Error(why);
     }
@@ -650,7 +656,7 @@ Deno.serve(async (req) => {
         chkfake: await sha512b64(String(amount) + oid + ts + HASH_KEY),
         goodname: (o.gift ? '선물 ' : '') + (sku.kind === 'baroka' || sku.kind === 'dantok' ? '' : 'Aliascall ') + (NAME[skuId] || skuId) + (qty > 1 ? ' × ' + qty : ''),
         buyername: String(body.buyername || '회원'), buyertel: String(body.buyertel || ''), buyeremail: String(body.buyeremail || ''),
-        nextUrl: FN_URL, notiUrl: FN_URL, closeUrl: o.gift ? (isDantok(skuId) ? 'https://dantok.kr' : SITE) + '/gift.html?webpaid=0' : skuId.startsWith('dantok_') ? 'https://dantok.kr/paid.html?webpaid=0&sku=' + skuId : skuId.startsWith('dangol_') ? 'https://dangol.org/dangol_owner.html' : skuId.startsWith('garim_dangol') ? SITE + '/dangol_owner.html' : skuId.startsWith('garim_car') ? SITE + '/aliascall_my_account.html' : sku.kind === 'baroka' ? BAROKA_SITE + (/^g/.test(sku.baroka || '') ? '/gallery.html?mine=1' : '/my.html') : SITE + (sku.kind === 'number' ? '/aliascall_numbers.html' : '/aliascall_plans.html'),
+        nextUrl: FN_URL, notiUrl: FN_URL, closeUrl: o.gift ? (isDantok(skuId) ? 'https://dantok.kr/gift.html' : SITE + '/aliascall_gift.html') + '?webpaid=0' : skuId.startsWith('dantok_') ? 'https://dantok.kr/paid.html?webpaid=0&sku=' + skuId : skuId.startsWith('dangol_') ? 'https://dangol.org/dangol_owner.html' : skuId.startsWith('garim_dangol') ? SITE + '/dangol_owner.html' : skuId.startsWith('garim_car') ? SITE + '/aliascall_my_account.html' : sku.kind === 'baroka' ? BAROKA_SITE + (/^g/.test(sku.baroka || '') ? '/gallery.html?mine=1' : '/my.html') : SITE + (sku.kind === 'number' ? '/aliascall_numbers.html' : '/aliascall_plans.html'),
       });
     }
 
