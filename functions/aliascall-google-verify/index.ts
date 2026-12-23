@@ -71,11 +71,12 @@ const DANGOL_PACKAGE = 'com.weaveapp.dangol';   // 🏪 2026-11-15 단골창구 
 const DANTOK_PACKAGE = 'com.weaveapp.dantok';   // 💬 2026-11-17 단톡방 앱
 const YAJA_PACKAGE = 'com.weaveapp.yajatime';      // 🗣 2026-12-04 야자타임공화국 앱 (상품 yaja_… = 단톡방 dantok_… 과 같은 것)
 const BOSS_PACKAGE = 'com.weaveapp.bossrepublic';  // 👑 2026-12-04 BOSS공화국 앱 (상품 boss_… = 단톡방 dantok_… 과 같은 것)
-const DANGOLBANG_PACKAGE = 'com.weaveapp.dangolbang';   // 🏠 2026-12-09 단골방 앱
+const DANGOLBANG_PACKAGE = 'com.weaveapp.dangolbang';
+const WAFA_PACKAGE = 'com.weaveapp.wafa';   // 💬 2026-12-23 와파 앱 안의 단톡방 (상품 wafa_room_1y … = 단톡방 dantok_… 과 같은 것)   // 🏠 2026-12-09 단골방 앱
 function pkgOf(productId: string) { const p = String(productId || ''); return p.startsWith('baroka_') ? BAROKA_PACKAGE : p.startsWith('dangol_') ? DANGOL_PACKAGE : p.startsWith('dantok_') ? DANTOK_PACKAGE : p.startsWith('dangolbang_') ? DANGOLBANG_PACKAGE
-  : p.startsWith('yaja_') ? YAJA_PACKAGE : p.startsWith('boss_') ? BOSS_PACKAGE : PACKAGE; }
+  : p.startsWith('yaja_') ? YAJA_PACKAGE : p.startsWith('boss_') ? BOSS_PACKAGE : p.startsWith('wafa_') ? WAFA_PACKAGE : PACKAGE; }
 /* 야자 · 보스 앱 상품은 단톡방 상품과 같은 것으로 처리합니다 (스토어에 물어볼 때만 원래 번호를 씀) */
-function skuKey(productId: string) { return String(productId || '').replace(/^(yaja|boss)_/, 'dantok_'); }
+function skuKey(productId: string) { return String(productId || '').replace(/^(yaja|boss|wafa)_/, 'dantok_'); }
 /* 🔴 2026-10-11 — 애플 결제를 기록할 때 쓰는 이름(payments.method) */
 const APPLE_METHOD = 'app_store';
 
@@ -281,7 +282,14 @@ async function askApple(productId: string, purchaseToken: string, userId: string
   /* 🔴 2026-11-02 — 애플 상품 번호 끝의 _nr · _nr2 … 는 앱이 떼고 보냅니다. 여기서도 떼고 견줍니다 */
   if (String(tx.productId || '').replace(/_nr[0-9]*$/, '') !== productId) return fail(400, '상품 번호가 다릅니다');
   if (!tx.appAccountToken || String(tx.appAccountToken).toLowerCase() !== String(userId).toLowerCase()) {
-    return fail(403, '다른 계정으로 산 결제입니다');
+    /* 💬 2026-12-23 와파 아이폰 앱은 결제할 때 와파(부름) 계정 번호를 적습니다. 단톡방은 가림 짝 계정으로 들어오므로,
+       와파 ↔ 가림 짝(wafa_garim_link)이 맞으면 같은 사람으로 봅니다 */
+    let paired = false;
+    if (String(productId).startsWith('wafa_') && tx.appAccountToken) {
+      const l = await supabase.from('wafa_garim_link').select('garim_user').eq('burum_id', String(tx.appAccountToken).toLowerCase()).maybeSingle();
+      paired = !!(l && l.data && String(l.data.garim_user).toLowerCase() === String(userId).toLowerCase());
+    }
+    if (!paired) return fail(403, '다른 계정으로 산 결제입니다');
   }
   console.log('[ac-apple-verify] 애플 확인(' + env + '):', tx.productId, tx.transactionId);
   return {
