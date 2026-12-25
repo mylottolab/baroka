@@ -30,6 +30,7 @@ const APPS: Record<string, { android: string; ios: string }> = {
   baroka:    { android: 'com.weaveapp.baroka',    ios: 'com.weaveapp.baroka' },
   dantok:    { android: 'com.weaveapp.dantok',    ios: 'com.weaveapp.dantok' },
   dangol:    { android: 'com.weaveapp.dangol',    ios: 'com.weaveapp.dangol' },
+  up:        { android: 'com.weaveapp.usedphone', ios: 'com.weaveapp.usedphone' },   // 🌱 2026-12-26 중고폰 부활 (up_interp30)
 };
 
 const CORS = {
